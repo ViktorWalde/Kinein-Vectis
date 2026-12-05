@@ -4,11 +4,11 @@ Owner: the toolchain pinned in the repository, the Cargo workspace, the build pr
 hardening of the binaries. The lint levels are in the [code standard](code-standard.md); the tools
 that check the code and its dependencies, in [static analysis](static-analysis-and-supply-chain.md).
 
-State on 2026-12-05: no Rust toolchain is installed on the
-[machine of reference](../product/constraints.md#the-machine-of-reference) and no workspace exists.
-What follows is the **proposal** the first crate writes into the files, for the maintainer's
-approval with the workspace; from then on `rust-toolchain.toml`, `Cargo.toml`, `Cargo.lock` and
-`.cargo/config.toml` are the truth ([rule 2](../README.md#rules-of-this-tree)).
+State on 2026-12-05: the toolchain of the
+[machine of reference](../product/constraints.md#the-machine-of-reference) is installed, and no
+workspace exists. What follows is the **proposal** the first crate writes into the files, for the
+maintainer's approval with the workspace; from then on `rust-toolchain.toml`, `Cargo.toml`,
+`Cargo.lock` and `.cargo/config.toml` are the truth ([rule 2](../README.md#rules-of-this-tree)).
 
 ## The toolchain
 
@@ -21,10 +21,10 @@ approval with the workspace; from then on `rust-toolchain.toml`, `Cargo.toml`, `
   `RUSTUP_TOOLCHAIN` variable, a directory override, the toolchain file and the default toolchain
   ([overrides][rustup-overrides]). The CI and the measurements set none of the first three, so the
   file decides.
-- **The version** is chosen when the toolchain is installed on the machine of reference; std
-  1.100.1 is the stable documentation read on 2026-12-05. A new version is a commit of its own,
-  with the whole suite green and the performance measured at the four sizes
-  ([definition of done](definition-of-done.md)).
+- **The version** is pinned with the first crate. The candidate is the stable toolchain installed
+  on the [machine of reference](../product/constraints.md#the-machine-of-reference). A new version
+  is a commit of its own, with the whole suite green and the performance measured at the four
+  sizes ([definition of done](definition-of-done.md)).
 - **`rust-version` equals the pinned version.** With resolver `"3"`, Cargo then prefers the
   dependency versions that support it: the resolver changes "the default for
   resolver.incompatible-rust-versions from allow to fallback" ([resolver][resolver]).
@@ -58,7 +58,11 @@ flowchart TD
   existing Cargo.lock file was originally generated", and fails when "The lock file is missing"
   ([cargo build][locked]).
 - **`.cargo/config.toml`** holds `build.warnings = "deny"` (NFR-QUA-01) and no option that changes
-  the code the compiler emits: those belong to the profiles.
+  the code the compiler emits: those belong to the profiles. A warning of rustc, a Clippy finding
+  at `warn` and the Cargo lint `missing_lints_inheritance` each fail `cargo build` or
+  `cargo clippy` with "warnings are denied by `build.warnings` configuration" (measured on
+  2026-12-05 with Cargo 1.100.1, in a scratch workspace with the lint levels of the
+  [code standard](code-standard.md#lint-levels)).
 
 ## The profiles
 
@@ -111,10 +115,7 @@ runs is part of the adoption of the dependency
 
 ## NOT VERIFIED
 
-- The pinned version: no toolchain is installed yet, so nothing on this page has been built.
-- Whether Clippy findings fail under `build.warnings = "deny"` as rustc warnings do: the Cargo
-  reference states the setting for "lint warnings" of local packages, and Clippy runs through
-  Cargo (**hypothesis**).
+- The profiles and the hardening: no workspace exists, so no binary of the project has been built.
 - The flags the build script of the `tree-sitter` crate passes to the C compiler.
 - The cost of `overflow-checks = true` in release.
 
