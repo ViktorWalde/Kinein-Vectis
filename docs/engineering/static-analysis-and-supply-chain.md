@@ -27,8 +27,6 @@ policy of adoption holds from now.
 | --- | --- | --- | --- |
 | Process creation (FM-06) | `std::process::Command::new`, `CommandExt::exec`, `CommandExt::pre_exec` | `sys-process` | Approved ([building blocks](../architecture/building-blocks.md#what-enforces-each-rule)), to be measured |
 | Threads | `std::thread::spawn`, `std::thread::Builder::spawn`, `std::thread::scope` | `rt` | **Proposal**, with P07 |
-| The wall clock (SD-14) | `std::time::SystemTime::now` | The crate named when a wall time is first needed, such as the time of a record | **Proposal** |
-| The wire of the contract (SD-10) | `std::io::stdout` | `protocol`, whose `StdioTransport` writes the messages | **Proposal**, with P04 |
 
 - **A list is a gate,** so it enters only with its effectiveness measured by the method of the
   [gates](gates.md#the-method): a corpus with the call by its path, through a `use` alias, by
