@@ -5,31 +5,35 @@ project takes from outside, and the checks that need a nightly toolchain. The li
 the [code standard](code-standard.md); the toolchain and the lock file, in
 [toolchain and build](toolchain-and-build.md).
 
-State on 2026-12-05: no crate and no dependency exist. What follows is the **proposal** the first
-crate puts into effect, for the maintainer's approval; the policy of adoption holds from now.
+State on 2026-12-05: no crate and no dependency exist. What follows is a **proposal** for the
+maintainer's approval: each part enters with the first crate, or with the trigger it names. The
+policy of adoption holds from now.
 
 ## Clippy
 
 - **It runs** as `cargo clippy --workspace --all-targets --locked`, so the tests are checked like
   the product (NFR-QUA-02), with the toolchain of `rust-toolchain.toml`.
-- **One `clippy.toml`, at the root.** Clippy looks in `CLIPPY_CONF_DIR`, then in
+- **Where its configuration is found.** Clippy looks in `CLIPPY_CONF_DIR`, then in
   `CARGO_MANIFEST_DIR`, then in the current directory, and "will walk up the directory tree,
-  searching each parent directory until it finds one" ([configuration][clippy-config]). A file in
-  a member would replace the root file for that crate, so no member has one.
-- **`disallowed_methods` puts a system call in its place.** Each list names the functions, and the
-  one crate that may call them does so under `#[expect(clippy::disallowed_methods, reason = ...)]`
-  ([suppressions](code-standard.md#suppressions)):
+  searching each parent directory until it finds one" ([configuration][clippy-config]). So the
+  `clippy.toml` of the root serves every member that has none, and a member's own file replaces
+  it for that crate.
+- **`disallowed_methods` puts a system call in its place.** The lint is at `forbid`, so no crate
+  turns it off with an `#[expect]` ([lint levels](code-standard.md#lint-levels)). The root file
+  holds every list; the crate a list allows has its own `clippy.toml`, with the other lists and
+  without that one:
 
 | List | Functions | Allowed in | State |
 | --- | --- | --- | --- |
 | Process creation (FM-06) | `std::process::Command::new`, `CommandExt::exec`, `CommandExt::pre_exec` | `sys-process` | Approved ([building blocks](../architecture/building-blocks.md#what-enforces-each-rule)), to be measured |
 | Threads | `std::thread::spawn`, `std::thread::Builder::spawn`, `std::thread::scope` | `rt` | **Proposal**, with P07 |
-| The wall clock (SD-14) | `std::time::SystemTime::now` | The adapter of the `Clock` port | **Proposal** |
+| The wall clock (SD-14) | `std::time::SystemTime::now` | The crate named when a wall time is first needed, such as the time of a record | **Proposal** |
+| The wire of the contract (SD-10) | `std::io::stdout` | `protocol`, whose `StdioTransport` writes the messages | **Proposal**, with P04 |
 
 - **A list is a gate,** so it enters only with its effectiveness measured by the method of the
   [gates](gates.md#the-method): a corpus with the call by its path, through a `use` alias, by
-  method syntax, through a re-export and through a function pointer, each of which must fail, and
-  the allowed crate, which must pass.
+  method syntax, through a re-export and through a function pointer, each of which must fail; an
+  `#[expect]` over the call, which must fail; and the allowed crate, which must pass.
 - **A lint sees only the project's own code.** A dependency that creates a process or a thread
   is refused at adoption, or its use goes through the launcher or `rt`
   ([processes and trust](../architecture/processes-and-trust.md#the-launcher)).
@@ -37,10 +41,13 @@ crate puts into effect, for the maintainer's approval; the policy of adoption ho
 ## rustfmt
 
 - **It runs** as `cargo fmt --all --check` in the CI; a difference fails the build.
-- **The default configuration,** with no `rustfmt.toml`: `max_width` is 100, the width of the
-  [comments](code-standard.md#comments), and "When running `cargo fmt`, the `edition` is
-  automatically read from the `Cargo.toml` file" ([rustfmt][rustfmt]). A `rustfmt.toml` enters only
-  with a written need.
+- **A `rustfmt.toml` at the root** holds `edition = "2024"` and `style_edition = "2024"`, and
+  nothing else: `max_width` stays at its default, 100, the width of the
+  [comments](code-standard.md#comments). "When running `cargo fmt`, the `edition` is automatically
+  read from the `Cargo.toml` file. However, when running `rustfmt` directly, the `edition` defaults
+  to 2015", and the style edition likewise; the README recommends setting both in `rustfmt.toml`
+  ([rustfmt][rustfmt]). A tool that formats one file by running `rustfmt` directly then matches
+  the CI.
 
 ## The dependency policy
 
@@ -89,7 +96,8 @@ for the person, not dependencies: they belong to
 
 ## The check of the dependency graph
 
-Each check runs in the CI on `Cargo.lock` (P19, with the recommendation `cargo-deny`):
+Each check runs in the CI on `Cargo.lock` from the first dependency, which P10 names (P19, with the
+recommendation `cargo-deny`):
 
 | Check | What it rejects |
 | --- | --- |
@@ -104,7 +112,8 @@ configuration of the check.
 ## The checks that need a nightly toolchain
 
 They run in a CI job of their own on a nightly toolchain pinned by date, and never build the
-product (P09, NFR-QUA-04).
+product (P09, NFR-QUA-04). The job enters with the first `unsafe` block or the first parser of
+external input, whichever comes first.
 
 | Check | What it finds | Where it runs |
 | --- | --- | --- |
