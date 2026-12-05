@@ -1,0 +1,105 @@
+# Gates
+
+Owner: the order in which the gates run, how a gate of the project proves that it works, the CI,
+and the record of each gate's measurement. What each tool checks is in
+[static analysis](static-analysis-and-supply-chain.md); what each test proves, in the
+[test strategy](test-strategy.md).
+
+State on 2026-12-05: no gate and no CI exist. The CI below is the **proposal** the first crate
+puts into effect, for the maintainer's approval.
+
+## The order
+
+```mermaid
+flowchart LR
+    FMT["rustfmt<br/>--check"] --> CLIPPY["Clippy<br/>warnings denied"]
+    CLIPPY --> TEST["tests<br/>debug and release"]
+    TEST --> GRAPH["crate graph<br/>dependency graph"]
+    GRAPH --> NIGHTLY["nightly job<br/>Miri, sanitizer, fuzz"]
+    NIGHTLY --> REVIEW["review"]
+```
+
+1. **The tools,** which are deterministic: rustfmt, rustc and Clippy with warnings denied, the
+   tests of every layer, and the check of the dependency graph (P19).
+2. **The gates of the project,** each one only with its effectiveness measured by the method below
+   and recorded in [the record](#the-record): the check of the crate graph
+   ([building blocks](../architecture/building-blocks.md#what-enforces-each-rule)) and each list of
+   `disallowed_methods`
+   ([static analysis](static-analysis-and-supply-chain.md#clippy)).
+3. **Review** reads the diff, proposes test cases and builds the corpora of the gates.
+
+A gate that reads source text instead of its structure never enters
+([FM-15](../risks/failure-modes.md)), and every check reads the artifact of its own run (FM-17).
+
+## The method
+
+```mermaid
+flowchart LR
+    CORPUS["versioned corpus<br/>N defects, M correct forms"] --> RUN["the gate runs on<br/>a copy of the tree"]
+    RUN --> D{"N of N defects<br/>rejected?"}
+    D -->|no| OUT["recorded with the verdict<br/>does not enter"]
+    D -->|yes| A{"M of M correct<br/>forms accepted?"}
+    A -->|no| OUT
+    A -->|yes| MUT["mutants of the gate<br/>each must fail its test"]
+    MUT --> IN["enters the CI,<br/>measured on every build"]
+```
+
+- **N planted defects** the gate must reject, each applied alone to a copy of the tree, never to
+  the checkout.
+- **M correct forms** the gate must accept, including the hard ones: a comment, a string literal, a
+  macro, generated code, a test module.
+- **An equivalent mutant,** a change that does not alter the property, does not count as a defect
+  and is recorded as equivalent, with the reason.
+- **The gate enters the CI only with N of N rejected and M of M accepted.** Below that, the
+  measurement is recorded with the verdict "does not enter".
+- **The corpus is versioned with the gate,** and the measurement runs again on every build, so a
+  change of the gate or of the toolchain that weakens it fails.
+
+## The CI
+
+One workflow on GitHub Actions, which runs the same `cargo` commands a contributor runs, with the
+toolchain of `rust-toolchain.toml` and `--locked`
+([toolchain and build](toolchain-and-build.md)).
+
+| Job | Runs | Fails on |
+| --- | --- | --- |
+| Format and lint | `cargo fmt --all --check`; `cargo clippy --workspace --all-targets --locked` | A difference of layout; a warning or a Clippy finding |
+| Tests | `cargo test --workspace --locked`, in debug and with `--release` | A failing test; a warning |
+| Graphs | The check of the crate graph; the check of the dependency graph (P19) | An edge to an equal or higher rank; a refused license, advisory, crate or source |
+| Nightly | Miri, the sanitizer and a short fuzzing round (P09) | Undefined behavior; a crash |
+| Sign-off | Each commit of a pull request carries `Signed-off-by` ([DCO.txt](../../DCO.txt)) | A commit without it |
+
+The workflow itself is part of the supply chain
+([threat model](../architecture/threat-model.md#the-build-and-the-shipped-binary)):
+
+- **Each action is pinned by its full commit SHA,** with `# vX.Y.Z` after it: pinning "helps
+  mitigate the risk of a bad actor adding a backdoor to the action's repository"
+  ([secure use][gha-secure]).
+- **The token is read-only:** "set the default permission for the GITHUB_TOKEN to read access only
+  for repository contents", and raise it per job only where a job needs it
+  ([secure use][gha-secure]).
+- **No credential stays on the runner:** `actions/checkout` persists the token by default, and
+  `persist-credentials: false` opts out ([checkout][checkout]).
+
+A run on a GitHub runner proves the runner, not the
+[machine of reference](../product/constraints.md#the-machine-of-reference): the performance is
+measured only there, and the container of the CI that reproduces that machine is a job of its own
+when it is written.
+
+## The record
+
+The proof of each gate, and the one exception to "state, not history"
+([rule 8](../README.md#rules-of-this-tree)): each measurement stays, with its date.
+
+No gate has been measured. Each gate gets a section here with: the date, the toolchain, the version
+of the corpus, N of N defects rejected, M of M correct forms accepted, the mutants of the gate and
+the verdict.
+
+## NOT VERIFIED
+
+- Whether a container that reproduces the machine of reference can run on a GitHub runner, and
+  from which image.
+- The time of each job, measured when the workflow exists.
+
+[gha-secure]: https://docs.github.com/en/actions/reference/security/secure-use
+[checkout]: https://github.com/actions/checkout/blob/main/README.md
