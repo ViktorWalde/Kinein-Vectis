@@ -7,7 +7,7 @@ is in [external processes](external-processes.md).
 
 ## The launcher
 
-The launcher, designed by the maintainer, is the only path that creates a process in the core:
+The launcher is the only path that creates a process in the core:
 `std::process::Command`, `CommandExt::exec`, a pseudo-terminal, any `fork`, `exec*` or
 `posix_spawn*`. The launch request carries, by type:
 
