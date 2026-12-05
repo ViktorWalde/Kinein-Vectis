@@ -1,0 +1,110 @@
+# Test strategy
+
+Owner: the rules every test follows, the test layers, the acceptance against the reference IDEs,
+the complexity test and the method of the performance measurements. The limits are in the
+[quality requirements](../requirements/quality.md); the gates that run the tests, in
+[gates](gates.md).
+
+State on 2026-12-05: no test exists. Each layer below is born with the first code it proves.
+
+## Rules of every test
+
+- **The proof uses the real tool.** A test that needs Cargo or rust-analyzer and does not find it
+  is NOT PROVEN, never passed. A fake tool serves the failure paths: hung, crashed, malformed.
+- **No test synchronizes on a fixed time** (E10, [FM-16](../risks/failure-modes.md)). It waits for
+  an event; a fake tool holds a lock the test controls; time moves only through the `FakeClock`
+  ([ports](../architecture/building-blocks.md#ports-and-adapters)).
+- **A deadline is a parameter of the test,** never a constant hidden in the code under test.
+- **Tests share no state of the process.** By default the tests "run in parallel using threads",
+  so they must not depend "on any shared state, including a shared environment" ([The Book][book]);
+  and `set_var` "is sound to call in a single-threaded program" only ([set_var][set-var]). So no
+  test changes the environment or the current directory of its own process: `HOME` and `XDG_*`
+  reach the core as parameters, or as the environment of a child process, and point to a
+  temporary directory.
+- **A test states the observable contract,** not the implementation; a refactoring does not edit
+  the tests that prove it.
+- **Every guard has a mutant** that disables it and must fail the test.
+- **A test checks the artifact of its own run** ([FM-17](../risks/failure-modes.md)). A test that
+  runs a binary takes its path from `CARGO_BIN_EXE_<name>`, "The absolute path to a binary target's
+  executable", and "Binaries are automatically built when the test is built"
+  ([environment variables][bin-exe]).
+- **The suite passes in the debug and release profiles** (NFR-QUA-03).
+- **A fixed defect gets a test** that fails without the fix.
+- **Flakiness is measured in batches.** A test of concurrency, of a process or of a deadline runs
+  in a batch, under the load of the whole suite, before it enters; one failure in the batch is a
+  defect. The size of the batch is fixed with the first such test.
+
+## Layers
+
+| Layer | What it proves | Where | Tool |
+| --- | --- | --- | --- |
+| Unit | The rules and algorithms of a crate, with the test doubles of its ports: no loop, no process | The `#[cfg(test)]` module of the crate | The test harness of `cargo test` |
+| Integration | The public API of a crate | `crates/<crate>/tests/` | Same |
+| Property | An invariant over random input: the two copies of a document stay equal (FR-ED-01); a position survives a round trip of units | Unit or integration | `proptest` (P16) |
+| Ordering and concurrency | Forced interleavings: an old generation discarded (E6), a cancellation, one resource in series | Unit, with the manual loop | `loom` only if P07 shares state (P16) |
+| Contract | Both sides against the single source; a change on one side only fails (NFR-CON-01) | The contract crate and the test client | [Contract](../architecture/contract.md) |
+| Acceptance | Each requirement against its reference IDE | The layer that fits the case | [Below](#acceptance-against-the-reference-ide) |
+| Complexity | No path grows faster than its input (NFR-PERF-01) | One test per path | [Below](#complexity) |
+| Performance | The limits of NFR-EXE-01, NFR-EDIT-01, NFR-EDIT-02 and NFR-MEM-01 | The release build, on the machine of reference | [Below](#performance) |
+| Panic | A panic in any thread ends the core (E5) | The core binary as a child: "The rustc test harness currently requires unwind behavior" ([profiles][profiles]) | P08 |
+| Crash | `kill -9` on each process, with the loss measured (NFR-DUR-01) and no orphan left | The binaries as children | |
+| Hostile project | Zero marks of a hostile workspace without trust (NFR-SEC-01) | Integration, through the launcher | [Hostile project](../architecture/processes-and-trust.md#the-hostile-project) |
+| Fuzz, Miri, sanitizer | Undefined behavior and crashes on external input | The nightly job | [Static analysis](static-analysis-and-supply-chain.md#the-checks-that-need-a-nightly-toolchain) |
+| Mutation | Code that no test fails on | The whole workspace | `cargo-mutants` (P16) |
+| Build | The hardening of the binary that was built | The release binary | [Toolchain and build](toolchain-and-build.md#the-hardening) |
+
+## Acceptance against the reference IDE
+
+```mermaid
+flowchart LR
+    REF["reference IDE<br/>version and source"] --> CASE["fixture and the<br/>observable result"]
+    CASE --> TEST["acceptance test"]
+    MUT["mutant that breaks<br/>the behavior"] -->|must fail| TEST
+```
+
+- **The behavior** comes from the reference IDE the requirement names
+  ([the reference IDEs](../product/vision-and-scope.md#the-reference-ides)): its source code or its
+  official documentation, with the version. A behavior observed by running the IDE records the
+  version and the steps.
+- **The test** states that behavior as a fixture and an observable result: a message of the
+  contract, a file on disk, a process started or refused. It never calls into the implementation,
+  and a mutant that breaks the behavior must fail it.
+- **A known defect of the reference** is never copied: the requirement states the divergence and its
+  reason ([ADR-0002](../decisions/ADR-0002-the-core-owns-the-truth.md)), and the test proves the
+  divergent behavior.
+- **No reference** for a behavior: the test proves the expected behavior and the handling of each
+  of its failures.
+
+## Complexity
+
+- **The fixtures** are the four Rust files of the
+  [measurement reference](../requirements/quality.md#measurement-reference), 85, 2,500, 20,000 and
+  40,000 lines, generated from a fixed seed and versioned with their generator.
+- **Each path** that depends on the size of a file or of the workspace runs at the four sizes, and
+  fails when the time from 20,000 to 40,000 lines grows past the limit of NFR-PERF-01 (P02).
+- **The time is CPU time** of the work measured, not wall time, so the load of the machine does not
+  decide the verdict. Each size runs several rounds, and the verdict uses their median (the number
+  of rounds is fixed with the first test).
+
+## Performance
+
+- **Before and after,** always with the same fixture, the same method, the release profile and the
+  machine of reference; each measurement states its date, binary, profile and method.
+- **The numbers of the core come from its own records** (NFR-OBS-01): the record of each request
+  has its duration, so the measurement reads the product, not a micro-benchmark (**proposal**).
+- **The editor** (NFR-EDIT-02): first the component alone, then the integrated product, by the same
+  method ([editing](../architecture/editing.md#acceptance)). At 1280x800: key to frame (p95 and
+  worst case), opening to the first frame, CPU while typing, and RSS. The rounds of the reference
+  and of the candidate alternate, so a drift of the machine reaches both.
+- **Memory** is the RSS of the core read from `/proc/<pid>/status` (NFR-MEM-01).
+
+## NOT VERIFIED
+
+- How Slint lets a test inject a key and time the frame it produces: needed for key to frame.
+- Which call reads the CPU time of the work measured: `std` has no such call, so it depends on P17.
+- The batch size that makes a flakiness measurement meaningful.
+
+[book]: https://doc.rust-lang.org/book/ch11-02-running-tests.html
+[set-var]: https://doc.rust-lang.org/std/env/fn.set_var.html
+[bin-exe]: https://doc.rust-lang.org/cargo/reference/environment-variables.html#environment-variables-cargo-sets-for-crates
+[profiles]: https://doc.rust-lang.org/cargo/reference/profiles.html#panic
