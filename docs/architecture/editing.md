@@ -19,9 +19,11 @@ exists; what no component brings is built, with the reason written in this file.
 
 What the Slint documentation states, read on 2026-12-05 (the pages of the next, unreleased version):
 
-- `TextInput` and the `TextEdit` widget select "between two UTF-8 offsets" (`set-selection-offsets`).
+- `TextInput` and the `TextEdit` widget select "between two UTF-8 offsets"
+  (`set-selection-offsets`).
 - `TextInput` has `edited()`, with no argument; `TextEdit` has `edited(string)`, whose example
-  prints the text it receives ([TextEdit](https://docs.slint.dev/latest/docs/slint/reference/std-widgets/views/textedit/)).
+  prints the text it receives
+  ([TextEdit](https://docs.slint.dev/latest/docs/slint/reference/std-widgets/views/textedit/)).
 - Neither page states a color or a style per range of text. `StyledText` renders "bolded,
   underlined and colored sections" from CommonMark with HTML tags
   ([StyledText](https://docs.slint.dev/latest/docs/slint/reference/elements/styledtext/)); the
@@ -30,7 +32,8 @@ What the Slint documentation states, read on 2026-12-05 (the pages of the next, 
 
 The criteria of P06 follow from this file: the component reports each edit as a position and a
 length, not as the whole text, or every keystroke costs the whole file (FM-03); it draws each range
-the core sends in the color of its kind ([visual language](../frontend/visual-language.md#code)); it reaches the limits of NFR-EDIT-02.
+the core sends in the color of its kind ([visual language](../frontend/visual-language.md#code));
+it reaches the limits of NFR-EDIT-02.
 
 ## Size limits
 
