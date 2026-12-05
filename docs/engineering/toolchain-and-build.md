@@ -89,15 +89,18 @@ What rustc does when it builds for Linux on x86_64, from Table I of the rustc bo
 | Forward-edge control flow protection | No: `-Z sanitizer=cfi`, nightly | Off, for the same reason |
 | Backward-edge control flow protection | No: `-Z sanitizer=shadow-call-stack,safestack`, nightly | Off, for the same reason |
 
-The protections left off defend against memory corruption, which safe Rust rules out at its source
-(NFR-QUA-05). The code that is not safe Rust, the C runtime of tree-sitter, is compiled by the
-build script of its crate with the flags that script chooses.
+The protections left off defend against memory corruption. Safe Rust rules it out only in the
+project's own crates (NFR-QUA-05): the `unsafe` code of the dependencies and the C runtime of
+tree-sitter stay exposed. A rustc flag would not reach that C, which the build script of its crate
+compiles with the flags it chooses. Their defense is the reading at adoption, fuzzing and the
+sanitizer
+([static analysis](static-analysis-and-supply-chain.md#the-checks-that-need-a-nightly-toolchain)).
 
 **Checked on the artifact** ([FM-17](../risks/failure-modes.md)): a test reads the ELF of the
 binary its own run built and fails when the type of a position-independent executable, the
 `GNU_RELRO` segment, immediate binding (`BIND_NOW`, as the rustc book checks it) or a
-non-executable stack is missing (**proposal**; its ELF reader enters as a dev-dependency, approved
-with the test).
+non-executable stack is missing (**proposal**: it enters with the first release binary, and its
+ELF reader enters as a dev-dependency, approved with the test).
 
 ## Build scripts and procedural macros
 
