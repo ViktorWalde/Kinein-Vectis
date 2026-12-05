@@ -16,11 +16,12 @@ State on 2026-12-05: no test exists. Each layer below is born with the first cod
   ([ports](../architecture/building-blocks.md#ports-and-adapters)).
 - **A deadline is a parameter of the test,** never a constant hidden in the code under test.
 - **Tests share no state of the process.** By default the tests "run in parallel using threads",
-  so they must not depend "on any shared state, including a shared environment" ([The Book][book]);
-  and `set_var` "is sound to call in a single-threaded program" only ([set_var][set-var]). So no
-  test changes the environment or the current directory of its own process: `HOME` and `XDG_*`
-  reach the core as parameters, or as the environment of a child process, and point to a
-  temporary directory.
+  so they must not depend "on any shared state, including a shared environment" ([The Book][book]).
+  `set_var` "is sound to call in a single-threaded program" ([set_var][set-var]), and the 2024
+  edition marks it `unsafe` ([newly unsafe functions][unsafe-2024]), so `forbid(unsafe_code)`
+  rejects it at compile time. `HOME` and `XDG_*` reach the core as parameters, or as the
+  environment of a child process, and point to a temporary directory; no test changes the current
+  directory of its own process.
 - **A test states the observable contract,** not the implementation; a refactoring does not edit
   the tests that prove it.
 - **Every guard has a mutant** that disables it and must fail the test.
@@ -82,9 +83,10 @@ flowchart LR
   40,000 lines, generated from a fixed seed and versioned with their generator.
 - **Each path** that depends on the size of a file or of the workspace runs at the four sizes, and
   fails when the time from 20,000 to 40,000 lines grows past the limit of NFR-PERF-01 (P02).
-- **The time is CPU time** of the work measured, not wall time, so the load of the machine does not
-  decide the verdict. Each size runs several rounds, and the verdict uses their median (the number
-  of rounds is fixed with the first test).
+- **The time is CPU time** of the work measured, not wall time: the load of the machine weighs less
+  on it, though the frequency of the processor and the caches still move it. Each size runs several
+  rounds, and the verdict uses their median (**proposal**; the number of rounds is fixed with the
+  first test).
 
 ## Performance
 
@@ -106,5 +108,6 @@ flowchart LR
 
 [book]: https://doc.rust-lang.org/book/ch11-02-running-tests.html
 [set-var]: https://doc.rust-lang.org/std/env/fn.set_var.html
+[unsafe-2024]: https://doc.rust-lang.org/edition-guide/rust-2024/newly-unsafe-functions.html
 [bin-exe]: https://doc.rust-lang.org/cargo/reference/environment-variables.html#environment-variables-cargo-sets-for-crates
 [profiles]: https://doc.rust-lang.org/cargo/reference/profiles.html#panic
