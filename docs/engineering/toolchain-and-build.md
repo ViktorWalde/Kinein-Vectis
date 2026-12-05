@@ -1,0 +1,126 @@
+# Toolchain and build
+
+Owner: the toolchain pinned in the repository, the Cargo workspace, the build profiles and the
+hardening of the binaries. The lint levels are in the [code standard](code-standard.md); the tools
+that check the code and its dependencies, in [static analysis](static-analysis-and-supply-chain.md).
+
+State on 2026-12-05: no Rust toolchain is installed on the
+[machine of reference](../product/constraints.md#the-machine-of-reference) and no workspace exists.
+What follows is the **proposal** the first crate writes into the files, for the maintainer's
+approval with the workspace; from then on `rust-toolchain.toml`, `Cargo.toml`, `Cargo.lock` and
+`.cargo/config.toml` are the truth ([rule 2](../README.md#rules-of-this-tree)).
+
+## The toolchain
+
+- **One file pins it:** `rust-toolchain.toml` at the root, with `channel` set to an exact version
+  (`<major.minor.patch>`, never `stable`), `components = ["clippy", "rustfmt"]` and
+  `profile = "minimal"` ([toolchain file][rustup-file]). These files "are suitable to check in to
+  source control", and then "`Cargo.lock` should probably be tracked too if the toolchain is pinned
+  to a specific release".
+- **What overrides it:** rustup chooses, in order, a `+toolchain` on the command line, the
+  `RUSTUP_TOOLCHAIN` variable, a directory override, the toolchain file and the default toolchain
+  ([overrides][rustup-overrides]). The CI and the measurements set none of the first three, so the
+  file decides.
+- **The version** is chosen when the toolchain is installed on the machine of reference; std
+  1.100.1 is the stable documentation read on 2026-12-05. A new version is a commit of its own,
+  with the whole suite green and the performance measured at the four sizes
+  ([definition of done](definition-of-done.md)).
+- **`rust-version` equals the pinned version.** With resolver `"3"`, Cargo then prefers the
+  dependency versions that support it: the resolver changes "the default for
+  resolver.incompatible-rust-versions from allow to fallback" ([resolver][resolver]).
+- **The product builds on stable (NFR-QUA-04).** "Feature attributes are only allowed on the
+  nightly release channel" ([E0554][e0554]), and "Specifying options with -Z is only available on
+  nightly" ([-Z][rustc-z]). A second toolchain, nightly pinned by date, serves only the checks of
+  P09 and never builds the product
+  ([static analysis](static-analysis-and-supply-chain.md#the-checks-that-need-a-nightly-toolchain)).
+
+## The workspace
+
+```mermaid
+flowchart TD
+    TC["rust-toolchain.toml<br/>exact version, clippy, rustfmt"] --> CARGO["cargo"]
+    CFG[".cargo/config.toml<br/>build.warnings = deny"] --> CARGO
+    ROOT["Cargo.toml (virtual)<br/>resolver 3, workspace.package,<br/>workspace.dependencies, workspace.lints"] --> CARGO
+    LOCK["Cargo.lock<br/>committed, --locked"] --> CARGO
+    CARGO --> MEMBERS["crates/&lt;crate&gt;<br/>inherit package, dependencies, lints"]
+```
+
+- **A virtual workspace at the root**, with the members in `crates/`
+  ([directories](../architecture/building-blocks.md#the-directories)). In a virtual workspace the
+  resolver "should be specified in the [workspace] table" ([resolver][resolver]): `resolver = "3"`.
+- **`[workspace.package]`** holds the edition, 2024 ("By default cargo new creates a manifest with
+  the 2024 edition currently", [manifest][manifest]), and `rust-version`.
+- **`[workspace.dependencies]`** holds the one version of each dependency; a member names it with
+  `workspace = true`.
+- **`[workspace.lints]`** holds the levels of the [code standard](code-standard.md#lint-levels).
+- **`Cargo.lock` is committed,** and every command of the CI and of a measurement passes
+  `--locked`, which "Asserts that the exact same dependencies and versions are used as when the
+  existing Cargo.lock file was originally generated", and fails when "The lock file is missing"
+  ([cargo build][locked]).
+- **`.cargo/config.toml`** holds `build.warnings = "deny"` (NFR-QUA-01) and no option that changes
+  the code the compiler emits: those belong to the profiles.
+
+## The profiles
+
+| Setting | `dev` | `release` | Reason |
+| --- | --- | --- | --- |
+| `panic` | `"abort"` (**proposal**, P08) | `"abort"` (**proposal**, P08) | E5. "Tests, benchmarks, build scripts, and proc macros ignore the panic setting" ([profiles][profiles]), so the test of an abort runs the core binary as a child |
+| `overflow-checks` | `true`, the default | `true` (**proposal**, P08); the default is `false` | SD-01 ([silent defects](silent-defects.md)); its cost measured at the four sizes |
+| `debug-assertions` | `true`, the default | `false`, the default | `assert!` keeps the invariants that guard data or security (P08) |
+| Every other setting | The default | The default | Changed only by a measurement that shows the need |
+
+The release profile builds what ships and what the performance tests measure
+([test strategy](test-strategy.md#performance)).
+
+## The hardening
+
+What rustc does when it builds for Linux on x86_64, from Table I of the rustc book's
+[Exploit Mitigations][mitigations], read on 2026-12-05:
+
+| Mitigation | Enabled by default | In the project |
+| --- | --- | --- |
+| Position-independent executable | Yes | Kept |
+| Integer overflow checks | Only "when debug assertions are enabled" | Also in release (P08) |
+| Non-executable memory regions | Yes | Kept |
+| Stack clashing protection | Yes | Kept |
+| Read-only relocations and immediate binding ("full RELRO") | Yes | Kept |
+| Heap corruption protection | Yes, "via operating system default or specified allocator" | The system allocator |
+| Stack smashing protection | No: `-Z stack-protector`, nightly | Off: it needs nightly (NFR-QUA-04) |
+| Forward-edge control flow protection | No: `-Z sanitizer=cfi`, nightly | Off, for the same reason |
+| Backward-edge control flow protection | No: `-Z sanitizer=shadow-call-stack,safestack`, nightly | Off, for the same reason |
+
+The protections left off defend against memory corruption, which safe Rust rules out at its source
+(NFR-QUA-05). The code that is not safe Rust, the C runtime of tree-sitter, is compiled by the
+build script of its crate with the flags that script chooses.
+
+**Checked on the artifact** ([FM-17](../risks/failure-modes.md)): a test reads the ELF of the
+binary its own run built and fails when the type of a position-independent executable, the
+`GNU_RELRO` segment, immediate binding (`BIND_NOW`, as the rustc book checks it) or a
+non-executable stack is missing (**proposal**; its ELF reader enters as a dev-dependency, approved
+with the test).
+
+## Build scripts and procedural macros
+
+A build script or a procedural macro of a dependency runs on the machine that builds the IDE
+([threat model](../architecture/threat-model.md#the-build-and-the-shipped-binary)). Reading what it
+runs is part of the adoption of the dependency
+([supply chain](static-analysis-and-supply-chain.md#the-dependency-policy)).
+
+## NOT VERIFIED
+
+- The pinned version: no toolchain is installed yet, so nothing on this page has been built.
+- Whether Clippy findings fail under `build.warnings = "deny"` as rustc warnings do: the Cargo
+  reference states the setting for "lint warnings" of local packages, and Clippy runs through
+  Cargo (**hypothesis**).
+- The flags the build script of the `tree-sitter` crate passes to the C compiler.
+- The cost of `overflow-checks = true` in release.
+
+[rustup-file]: https://rust-lang.github.io/rustup/overrides.html#the-toolchain-file
+[rustup-overrides]: https://rust-lang.github.io/rustup/overrides.html
+[resolver]: https://doc.rust-lang.org/cargo/reference/resolver.html#resolver-versions
+[e0554]: https://doc.rust-lang.org/error_codes/E0554.html
+[rustc-z]: https://doc.rust-lang.org/rustc/command-line-arguments.html#-z-set-unstable-options
+[manifest]: https://doc.rust-lang.org/cargo/reference/manifest.html#the-edition-field
+[locked]: https://doc.rust-lang.org/cargo/commands/cargo-build.html#manifest-options
+[profiles]: https://doc.rust-lang.org/cargo/reference/profiles.html#panic
+[mitigations]: https://doc.rust-lang.org/rustc/exploit-mitigations.html
