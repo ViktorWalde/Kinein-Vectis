@@ -6,8 +6,8 @@ crate are ranked, and what enforces it. The processes and who decides what are i
 
 State: the decomposition into these modules was approved by the maintainer on 2026-11-25, and the
 file roles on 2026-11-23; their form as crates of a Cargo workspace waits for the maintainer's
-review. No crate exists yet. The inside of `rt` and of `protocol` belongs to the maintainer;
-this page fixes only their boundary.
+review. No crate exists yet. The inside of `rt` and of `protocol` waits for P07 and P04; this
+page fixes only their boundary.
 
 ## The problem, before the solution
 
@@ -87,7 +87,7 @@ may skip layers downward (the domain uses `base` directly), never go up.
 | `sys-io` | 11 | Pipe, pseudo-terminal, waiting on a descriptor; the system calls stable `std` lacks come from P17 | `base` | |
 | `sys-process` | 12 | The child process from an absolute program, its process group, its end, its signals (P17). **The only place that creates a process** | `base`, `sys-io` | FM-05, FM-18 |
 | `codec` | 13 | JSON, with the crate of P10 | `base` | |
-| `rt` | 20 | The loop (a port), work classes, deadline, cancellation, generation. **Designed by the maintainer**; the model is P07 | `base` | E1 to E10, NFR-EXE-01, NFR-EXE-02 |
+| `rt` | 20 | The loop (a port), work classes, deadline, cancellation, generation; the model is P07 | `base` | E1 to E10, NFR-EXE-01, NFR-EXE-02 |
 | `storage` | 21 | The three XDG classes, the catalog of own files, the schema version | `base`, `sys-fs`, `codec` | FM-04, FM-13, NFR-DATA-01 |
 | `launch` | 30 | Launcher and trust: origin, environment, deadline, output cap, cancellation, record; the trust store through `storage` | `base`, `rt`, `storage`, `sys-io`, `sys-process` | FM-05, FM-06, FM-08, NFR-SEC-01, NFR-SEC-02 |
 | `workspace` | 40 | Open and close, the generation of the workspace, the tree, file operations confined to the root | `base`, `rt`, `storage`, `sys-fs` | FR-WS, FR-FS |
@@ -98,7 +98,7 @@ may skip layers downward (the domain uses `base` directly), never go up.
 | `build` | 45 | Build, run, test and check, with the diagnostics of `rustc` converted to the units of the UI | `cargo`, `launch` | FR-BLD-01 |
 | `editor` | 46 | The document of each open file: text and version of record, the deltas of the UI, the proposals, the content check and the size tier, tree-sitter highlighting, the draft with a maximum delay | `storage`, `workspace`, `rt` | FR-ED, NFR-EDIT-01, NFR-DUR-01, NFR-DUR-03 |
 | `lsp` | 47 | LSP client: one session per workspace root, through the launcher, the incremental sync of each document in negotiated `utf-8` positions, the diagnostics | `launch`, `codec`, `toolchain`, `cargo`, `editor` | FR-LSP-01 |
-| `protocol` | 50 | The contract of P04: framing, method table, translation between the wire and the domain, wire errors. **Designed by the maintainer** | `codec`, `base`, the domain crates | FM-12, FM-23, NFR-CON-01 |
+| `protocol` | 50 | The contract of P04: framing, method table, translation between the wire and the domain, wire errors | `codec`, `base`, the domain crates | FM-12, FM-23, NFR-CON-01 |
 | `app` | 60 | Composition root: creates the crates' objects, injects the ports, registers the methods | all | FM-22 |
 
 The crate of a capability of a later level (git, debugging, CMake, the C toolchains) enters under
