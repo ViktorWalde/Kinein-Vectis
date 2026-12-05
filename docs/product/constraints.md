@@ -33,7 +33,7 @@ every measurement.
 | Operating system | Pop!_OS 26.04 LTS, x86_64, kernel 7.2.15 | Measured on 2026-11-30 |
 | Processor and memory | 8 cores and 16 threads; 21 GiB | `lscpu`, `/proc/meminfo`, measured on 2026-11-30 |
 | Disk | NVMe | `lsblk`, measured on 2026-11-30 |
-| Rust toolchain | None installed | `rustc` absent, measured on 2026-12-04 |
+| Rust toolchain | Rust 1.100.1 through rustup 1.29.3, with Clippy 0.1.100 and rustfmt 1.11.0; the latest stable on that day | `rustc -Vv`, `cargo clippy -V`, `rustfmt -V`, `rustup check`, measured on 2026-12-05 |
 
 A measurement from another machine (a CI runner, a contributor's computer) is no proof on this one:
 it keeps its date and its machine, or it is measured again here. An old version, an environment step
