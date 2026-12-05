@@ -4,9 +4,9 @@ Owner: where the core's work runs, who owns each piece of data, deadlines, cance
 discarding of stale results, the path of a request between the crates, and the life of a job. It
 is also the register of the threads.
 
-The **design** of the execution model belongs to the maintainer: threads or an asynchronous
-runtime is P07 ([pending decisions](../risks/pending-decisions.md)). This page holds the invariants
-any design must meet and, after the approval, the design itself.
+The **design** of the execution model, threads or an asynchronous runtime, is P07
+([pending decisions](../risks/pending-decisions.md)). This page holds the invariants any design
+must meet and, after the approval, the design itself.
 
 ## Invariants
 
@@ -59,7 +59,7 @@ sequenceDiagram
     T-->>UI: one message of the contract
 ```
 
-What happens inside `R` and `P` (threads, queues, framing) is the maintainer's design; the diagram
+What happens inside `R` and `P` (threads, queues, framing) waits for P07 and P04; the diagram
 shows only who talks to whom.
 
 ## The life of a job
