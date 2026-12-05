@@ -49,14 +49,14 @@ is ignored, to have a lint override a group the priority field needs to be used"
 | Lint | Defect it rejects |
 | --- | --- |
 | `undocumented_unsafe_blocks`, `multiple_unsafe_ops_per_block` | An `unsafe` block without its invariant, or with several operations under one invariant (NFR-QUA-05) |
-| `let_underscore_must_use`, `unused_result_ok`, `map_err_ignore` | An error discarded or stripped of its cause (SD-09) |
+| `let_underscore_must_use`, `unused_result_ok`, `map_err_ignore` | An error discarded or stripped of its cause (SD-06) |
 | `allow_attributes`, `allow_attributes_without_reason` | A suppression with no reason, or one that outlives its cause |
 | `unwrap_used` (allowed in tests by `allow-unwrap-in-tests`) | A panic with no stated invariant (E5) |
-| `print_stdout` | Text printed on the standard output of the core, which is the wire of the contract (SD-10) |
+| `print_stdout` | Text printed on the standard output of the core, which is the wire of the contract (SD-07) |
 | `print_stderr`, `dbg_macro` | Debugging output left in the code: `dbg!` prints "to stderr" ([dbg][dbg]) |
-| `exit`, `mem_forget` | Destructors skipped in silence (SD-07, SD-06) |
-| `string_slice` | Text sliced off a character boundary (SD-04) |
-| `iter_over_hash_type` | An arbitrary order that reaches the output or a test (SD-15) |
+| `exit`, `mem_forget` | Destructors skipped in silence (SD-04) |
+| `string_slice` | Text sliced off a character boundary (SD-03) |
+| `iter_over_hash_type` | An arbitrary order that reaches the output or a test (SD-09) |
 | `todo`, `unimplemented` | Pending work left as a panic instead of a pending ID |
 
 How much correct code `string_slice` and `iter_over_hash_type` reject is NOT VERIFIED; it is
@@ -91,11 +91,11 @@ Ownership, concurrency and resources:
 - **One owner per piece of data;** threads exchange messages and live only in `rt`
   ([execution](../architecture/execution.md#invariants)).
 - **No lock is held across a call** to code the holder does not control: a callback, a blocking
-  send, a function of another crate (SD-11).
+  send, a function of another crate.
 - **Shared ownership** (`Rc`, `Arc`) only with its reason written next to it.
 - **No work per edit proportional to the file** (FM-03): a copy of the text, a walk from its start
   or an allocation of its size.
-- **Durability never relies on `Drop`** (SD-07, SD-08).
+- **Durability never relies on `Drop`** (SD-04, SD-05).
 
 Visibility and text:
 - **`pub` is the API in `lib.rs`;** everything else is `pub(crate)` or private
