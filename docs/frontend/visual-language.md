@@ -145,7 +145,9 @@ The colors of the application icon, and the only colors of the start screen
 
 ## Icons
 
-**The stroke family**, one drawing per name:
+The geometry of every icon is in `assets/icons/`, one SVG per name.
+
+**The stroke family**, in `assets/icons/stroke/`, drawn in the current color:
 
 - Grid 24x24, live area from 2 to 22. Stroke 2.0 on the grid, round caps and joins; rectangles
   with a corner radius of 1.5 to 2.5, never a sharp corner. A dot is a zero-length stroke.
@@ -155,17 +157,10 @@ The colors of the application icon, and the only colors of the start screen
   active, the state color for an error, a warning or a success, and `text-disabled` when disabled.
 - One metaphor per action, never repeated between neighboring areas. No drawing copies a
   trademark or a third-party set.
-- The names: `add`, `back`, `check`, `chevron-down`, `chevron-up`, `chevron-right`, `close`,
-  `trash`, `external`, `expand`, `collapse`, `menu`, `save`, `rename`, `goto`, `layers`, `undo`,
-  `copy`, `paste`, `cut`, `more`, `refresh`, `search`, `locate`, `pin`, `eye`, `eye-off`, `help`,
-  `settings`, `configure`, `minimize`, `maximize`, `restore`, `file`, `documents`, `folder`,
-  `project`, `outline`, `home`, `desktop`, `download`, `drive`, `recent`, `git`, `branch`, `pull`,
-  `push`, `build`, `run`, `stop`, `debug`, `test`, `terminal`, `problems`, `warning`, `tools`,
-  `cpu`, `embedded`.
 
-**File types:** a sheet with a folded corner, filled `#202832` and stroked `#91a0af` at 1.35, with
-the corner in the color of the type and its mark inside, drawn for 16 and 20 px. A type with no
-drawing gets the `file` icon.
+**File types**, in `assets/icons/file-types/`: a sheet with a folded corner, filled `#202832` and
+stroked `#91a0af` at 1.35, with the corner in the color of the type and its mark inside, drawn for
+16 and 20 px. A type with no drawing gets the `file` icon.
 
 | Type | Corner | Mark |
 | --- | --- | --- |
@@ -176,8 +171,8 @@ drawing gets the `file` icon.
 | From the C level: C, C header, C++, C++ header, `CMakeLists.txt` | `#55aaff` | A letter in `#62b4f5`; the CMake file, three triangles in `#e05252`, `#55aaff` and `#63c174` |
 | From the C level: Makefile | `#52bce8` | A mark in `#54c8d8` |
 
-**The tree folders** are two images, closed and open, in their own colors, never tinted. **The
-application icon** is the amber icon, with a 1254x1254 master and a 64x64 size.
+**The tree folders**, in `assets/icons/tree/`, closed and open, keep their own colors and are never
+tinted. **The application icon** is the amber icon, at 64x64 in `assets/icons/app/`.
 
 ## Motion
 
@@ -195,6 +190,6 @@ Every animation takes its duration from this table, and its curve: the standard 
 
 ## NOT VERIFIED
 
-- The geometry of the icons, file type marks included, and the two folder images are not here yet.
+- The 1254x1254 master of the application icon is not in the repository.
 - How Slint renders Noto Sans and DejaVu Sans Mono against the reference: the screenshots of the
   maintainer are the check.
