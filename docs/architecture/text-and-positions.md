@@ -65,6 +65,11 @@ The scalar column is computed from the prefix, not measured with `rustc`.
 - A delta carries the base version, the start (line and byte column), the number of bytes removed
   and the inserted text; the core resolves the end on the text of its base version. The whole shape
   belongs to the editing protocol (P05).
+- **A criterion of P05:** Slint reports a position as a UTF-8 offset in the whole text
+  ([TextInput](https://docs.slint.dev/latest/docs/slint/reference/keyboard-input/textinput/)), so
+  the frontend turns an offset into a line and a byte column, in the same unit. P05 keeps that work
+  proportional to the edit, not to the file (FM-03): an index of line starts in the frontend, or an
+  offset on the wire.
 - A delta that does not fit its base (a line past the end, a column past the line, a column inside
   the bytes of one character) is a divergence, resolved from the core's text
   ([editing](editing.md#who-owns-what)).
@@ -89,7 +94,7 @@ The scalar column is computed from the prefix, not measured with `rustc`.
   and the gesture "convert to LF" or "convert to CRLF" converts the document, which becomes editable
   and is written by the ordinary save.
 - VS Code, IntelliJ and Zed convert such a file in silence, and the save rewrites lines the person
-  did not edit (vscode 1.147.0, `pieceTreeTextBufferBuilder.ts`, `_getEOL`; intellij-community
+  did not edit (vscode 1.148.0, `pieceTreeTextBufferBuilder.ts`, `_getEOL`; intellij-community
   `14b343ec`, `LoadTextUtil.java`, `convertLineSeparatorsToSlashN` and `majorLineSeparator`; zed
   v1.29.3, `crates/text/src/text.rs`, `LineEnding`). In Kinein only the gesture changes them. A lone
   `\r` also ends a line in LSP and not in the core.
@@ -114,7 +119,7 @@ flowchart TD
 - **Read only:** the text is shown, with no highlighting and no LSP, and no edit reaches the file.
   The notice states the reason.
 - **UTF-8**, with or without a BOM. The BOM is kept and written back, as VS Code does with
-  `utf8bom` (vscode 1.147.0, `src/vs/workbench/services/textfile/common/encoding.ts`).
+  `utf8bom` (vscode 1.148.0, `src/vs/workbench/services/textfile/common/encoding.ts`).
 - **Not valid UTF-8** (a Latin-1 comment in a vendor SDK, a UTF-16 file): read only. The core never
   writes U+FFFD in place of a byte it could not decode. Reopening in another encoding needs its own
   requirement.
@@ -122,7 +127,7 @@ flowchart TD
   (`encoding.ts`, above); the core validates every byte anyway.
 - **U+2028 and U+2029:** a text component may break a line there while the core, LSP and `rustc` do
   not, which would shift every position after it. The gesture removes them, as VS Code offers by
-  default (vscode 1.147.0, `editorOptions.ts`, `unusualLineTerminators`, `prompt`). U+0085 is an
+  default (vscode 1.148.0, `editorOptions.ts`, `unusualLineTerminators`, `prompt`). U+0085 is an
   ordinary character for LSP and the core, and needs no rule.
 
 ## Invisible and bidirectional characters
@@ -144,7 +149,7 @@ on it. A setting of the workspace does not turn it off (the maintainer's decisio
    on U+2028 and U+2029 keep it.
 2. Opening and saving a file with no edit writes the same bytes (NFR-DUR-03).
 3. A position crosses a boundary only with its unit in its type.
-4. The frontend converts no unit.
+4. The frontend converts no unit; it only turns a byte offset into a line and a byte column.
 
 ## Acceptance
 
