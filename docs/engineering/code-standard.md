@@ -1,0 +1,159 @@
+# Code standard
+
+Owner: the Rust rules of the project, the comment standard, the form of a suppression and what
+enforces each rule. The defects the compiler accepts, and the defense of each one, are in
+[silent defects](silent-defects.md); how Clippy and rustfmt run is in
+[static analysis](static-analysis-and-supply-chain.md).
+
+State on 2026-12-05: no crate exists. The lint levels below are a **proposal** that the root
+manifest takes with the first crate, for the maintainer's approval with the workspace. From then on
+the manifest and `clippy.toml` are the truth ([rule 2](../README.md#rules-of-this-tree)), and this
+page keeps only the reason of each choice.
+
+## Where each rule lives
+
+| Rule | Lives in | Enforced by |
+| --- | --- | --- |
+| Lint levels of rustc and Clippy | `[workspace.lints]` of the root `Cargo.toml`; each member declares `[lints] workspace = true` | The compiler and Clippy, in every build and in the CI |
+| Warnings fail the build | `build.warnings = "deny"` in the `.cargo/config.toml` of the repository | Cargo, locally and in the CI alike |
+| Thresholds and disallowed methods | `clippy.toml` at the root | Clippy |
+| Layout of the code | rustfmt with its default configuration | `cargo fmt --check`, in the CI |
+| Dependency direction and restricted crates | The manifests and the rank of each crate | The check of the crate graph ([building blocks](../architecture/building-blocks.md#what-enforces-each-rule)) |
+| Every other rule on this page | This page | Review |
+
+- **Warnings:** Cargo's `build.warnings = "deny"` makes Cargo "emit an error for a crate that has
+  lint warnings", and only for local packages ([build.warnings][build-warnings]). A contributor's
+  build fails where the CI fails (NFR-QUA-01).
+- **A member that does not inherit** builds with the default levels, and nothing fails: the
+  workspace table is "lint configuration to be inherited by members of a workspace"
+  ([workspace lints][ws-lints]). So the check of the crate graph also rejects a member without
+  `[lints] workspace = true` (**proposal**).
+
+## Lint levels
+
+| Tool, group or lint | Level | Reason |
+| --- | --- | --- |
+| `unsafe_code`, a lint of rustc | `forbid` | NFR-QUA-05: `forbid` "can not be overridden to be anything lower than an error", short of `--cap-lints` ([forbid][forbid]). A crate an ADR names states its own level (P08, P17) |
+| `clippy::all`: correctness, suspicious, style, complexity, perf | `deny`, priority -1 | The groups Clippy enables by default ([groups][clippy-groups]) |
+| `clippy::pedantic` | `warn`, priority -1; denied by `build.warnings` | "lints which are rather strict or have occasional false positives": one of them is turned off in the manifest only with its reason |
+| `clippy::nursery` | `allow` | "new lints that are still under development" |
+| `clippy::restriction` | one lint at a time, below | It "should, *emphatically*, not be enabled as a whole" ([groups][clippy-groups]) |
+
+Each group has priority -1, so a lint named alone overrides it: "The order of lints in the [lints]
+is ignored, to have a lint override a group the priority field needs to be used"
+([lint_groups_priority][groups-priority]). The restriction lints at `deny`, each for a defect of
+[silent defects](silent-defects.md):
+
+| Lint | Defect it rejects |
+| --- | --- |
+| `undocumented_unsafe_blocks`, `multiple_unsafe_ops_per_block` | An `unsafe` block without its invariant, or with several operations under one invariant (NFR-QUA-05) |
+| `let_underscore_must_use`, `unused_result_ok`, `map_err_ignore` | An error discarded or stripped of its cause (SD-09) |
+| `allow_attributes`, `allow_attributes_without_reason` | A suppression with no reason, or one that outlives its cause |
+| `unwrap_used` (allowed in tests by `allow-unwrap-in-tests`) | A panic with no stated invariant (E5) |
+| `print_stdout`, `print_stderr`, `dbg_macro` | Text on the standard output of the core, which is the wire of the contract (SD-10) |
+| `exit`, `mem_forget` | Destructors skipped in silence (SD-07, SD-06) |
+| `string_slice` | Text sliced off a character boundary (SD-04) |
+| `iter_over_hash_type` | An arbitrary order that reaches the output or a test (SD-15) |
+| `todo`, `unimplemented` | Pending work left as a panic instead of a pending ID |
+
+`disallowed_methods` belongs to the style group, so it is on by default; its lists are in
+`clippy.toml` and in [static analysis](static-analysis-and-supply-chain.md#clippy).
+
+**The complexity of a function** is P18: Clippy states that `cognitive_complexity` does not measure
+what its name says, and keeps it in the restriction group "so as to not mislead users into using
+this lint as a measurement tool" ([cognitive_complexity][cognitive]).
+
+## Rules only review catches
+
+Types:
+- **A value with a meaning in the domain has a type.** "Newtypes provide static distinctions" and
+  "arguments convey meaning through types, not bool or Option" ([type safety][api-types]). A
+  position carries its unit in its type and never crosses a crate as a bare integer
+  ([text and positions](../architecture/text-and-positions.md#inside-the-core)).
+- **Several outputs are a struct with named fields,** not a tuple.
+- **A conversion that can lose a value** uses `TryFrom` and handles the failure; `as` only where no
+  value is lost (the cast lints of the pedantic group).
+
+Errors:
+- **An expected failure is a `Result<T, E>`,** and `E` is an enum whose variants are the causes of
+  [failures](../architecture/failures.md#rules-of-every-failure). A crate never returns an error
+  whose cause the caller cannot match.
+- **A panic is a broken invariant** (E5): `expect("<the invariant>")`, never `unwrap` outside
+  tests. An invariant that guards data or security uses `assert!`; `debug_assert!` keeps only the
+  costly checks (P08).
+- **A result that must not be ignored** is a type or a function marked `#[must_use]`; `Result`
+  already is ([std::result][result]).
+
+Ownership, concurrency and resources:
+- **One owner per piece of data;** threads exchange messages and live only in `rt`
+  ([execution](../architecture/execution.md#invariants)).
+- **No lock is held across a call** to code the holder does not control: a callback, a blocking
+  send, a function of another crate (SD-11).
+- **Shared ownership** (`Rc`, `Arc`) only with its reason written next to it.
+- **No work per edit proportional to the file** (FM-03): a copy of the text, a walk from its start
+  or an allocation of its size.
+- **Durability never relies on `Drop`** (SD-07, SD-08).
+
+Visibility and text:
+- **`pub` is the API in `lib.rs`;** everything else is `pub(crate)` or private
+  ([building blocks](../architecture/building-blocks.md#the-directories)).
+- **Every string the interface shows** is marked with `@tr()` from the first view (**proposal**,
+  P15).
+
+## Suppressions
+
+- **A lint is suppressed only by `#[expect(<lint>, reason = "<why>")]`** on the narrowest item.
+  `#[expect]` reports when "the expectation is unfulfilled" ([lint check attributes][expect]), so a
+  suppression whose cause is gone fails the build.
+- **Never** `#[allow]`, a suppression at crate level, a level lowered in `[lints]` or `--cap-lints`
+  to get a build through.
+
+## Comments
+
+One standard covers every comment of the repository: Rust, TOML, YAML and shell. It is the same in
+every file and for every author, and a change to it is a decision of the maintainer. A comment
+that breaks it fails review, like a warning. No tool enforces these rules.
+
+| # | Rule | Reason |
+| --- | --- | --- |
+| C1 | American English, complete sentences that end with a period, present tense, impersonal technical voice | One voice; a reader never has to tell an opinion from a rule |
+| C2 | ASCII only | Readable in every terminal, diff and log, with no look-alike characters |
+| C3 | Rust: `//` for a comment, `///` for the documentation of an item, `//!` for that of a module; `/* */` only as corpus data. `#` in TOML, YAML and shell | One syntax per kind of text |
+| C4 | At most 100 columns, the rustfmt `max_width` ([max_width][max-width]). rustfmt does not wrap comments by default (`wrap_comments` is `false` and unstable), so review checks it. Only a URL, a path, a regular expression or a corpus line may exceed it | The width of the code |
+| C5 | A comment sits on its own line, above the code it explains. On a code line, only a corpus mark and `# vX.Y.Z` after an action pinned by commit. `// SAFETY:` goes on the lines "preceding the unsafe block with nothing appearing in between" ([undocumented_unsafe_blocks][safety]) | Each allowed form is read by a tool |
+| C6 | Every file that accepts comments opens with the header below | The reader finds the owning document from any file |
+| C7 | A comment states what the code cannot: the reason, the contract, the source, the limit. It never paraphrases the code | A paraphrase goes stale as soon as the code changes |
+| C8 | State, not history: no "now", "new", "old", "still", "already", "changed", "used to" | History is in git |
+| C9 | A technical claim carries its source in one of three forms: `(<document title>, <section>)`; `Measured on YYYY-MM-DD with <tool> <version>.`; `Not verified: <reason>.` | A claim without a source cannot be checked |
+| C10 | A decision is cited as `the maintainer's decision of YYYY-MM-DD (<ID>)`; pending work by its ID in [pending decisions](../risks/pending-decisions.md). No `TODO`, `FIXME` or `XXX` | Pending work has one owner, not one per file |
+| C11 | A file is cited by its path from the repository root (`docs/...`, `crates/...`) | The path works from any directory |
+| C12 | Never a person's name or user name ("the maintainer"), a mention of the tools that helped write the code, or commented-out code outside a corpus | The code describes the product, not who or what wrote it |
+
+The header (C6) of a Rust file is its module documentation; TOML, YAML and shell use `#`:
+
+```text
+//! <One sentence: what the file is or does.>
+//!
+//! Documented in: <path from the repository root>[, section "<heading>"]
+//!
+//! <Optional paragraphs: rules, sources, limits.>
+```
+
+Above 200 lines of code, the header also has the `Layout:` field of the
+[file roles](../architecture/building-blocks.md#inside-a-crate-file-roles). Corpus marks are
+`// reject: <the defect>` and `// accept: <the form>`, with no final period. Corpus code is data:
+rustfmt leaves it as written (`#[rustfmt::skip]`, [rustfmt][rustfmt-skip]), but its comments follow
+this standard.
+
+[build-warnings]: https://doc.rust-lang.org/cargo/reference/config.html#buildwarnings
+[ws-lints]: https://doc.rust-lang.org/cargo/reference/workspaces.html#the-lints-table
+[forbid]: https://doc.rust-lang.org/rustc/lints/levels.html#forbid
+[clippy-groups]: https://github.com/rust-lang/rust-clippy/blob/master/README.md
+[cognitive]: https://clippy.rust-lang.org/master/index.html#cognitive_complexity
+[groups-priority]: https://clippy.rust-lang.org/master/index.html#lint_groups_priority
+[api-types]: https://rust-lang.github.io/api-guidelines/type-safety.html
+[result]: https://doc.rust-lang.org/std/result/index.html
+[expect]: https://doc.rust-lang.org/reference/attributes/diagnostics.html#lint-check-attributes
+[max-width]: https://github.com/rust-lang/rustfmt/blob/main/Configurations.md#max_width
+[safety]: https://clippy.rust-lang.org/master/index.html#undocumented_unsafe_blocks
+[rustfmt-skip]: https://github.com/rust-lang/rustfmt/blob/main/README.md
