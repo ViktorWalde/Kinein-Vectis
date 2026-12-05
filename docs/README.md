@@ -106,8 +106,11 @@ their subject comes up, one section at a time.
    closest owner.
 5. **Decisions** live in `decisions/` as ADRs, numbered from ADR-0001 in order. A number never
    names two decisions.
-6. **At most 200 lines per file**, and each subject in a `##` section whose title stands on its
-   own. Past that, the file splits by responsibility (rule 4).
+6. **At most 200 lines per file and 100 columns per line**, and each subject in a `##` section
+   whose title stands on its own. The width is the one rustfmt gives code by default
+   ([`max_width`](https://github.com/rust-lang/rustfmt/blob/main/Configurations.md#max_width)). A
+   table row, a Mermaid block, a link reference definition and a line that holds only a link too
+   long to fit are exempt. Past 200 lines, the file splits by responsibility (rule 4).
 7. **The first lines name the owner.** The reader decides from them whether the file is needed,
    and then reads only the section needed.
 8. **State, not history.** A file says what holds and where it came from; how it got there belongs
