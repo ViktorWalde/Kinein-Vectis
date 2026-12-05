@@ -18,10 +18,10 @@ technical choices are in the [decisions](../decisions/).
 
 Slint is offered under `GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR
 LicenseRef-Slint-Software-3.0` (the `license` field of the crate `slint` 1.19.1 in the crates.io
-API, read on 2026-12-05). The AGPL-3.0 permits combining a covered work with a work under version 3 of the GNU
-GPL into a single combined work ([LICENSE](../../LICENSE), section 13, lines 553 to 559). Which of
-the three offers the project takes is part of the dependency's adoption. This is a reading of the
-license texts, not legal advice.
+API, read on 2026-12-05). The AGPL-3.0 permits combining a covered work with a work under version 3
+of the GNU GPL into a single combined work ([LICENSE](../../LICENSE), section 13, lines 553 to 559).
+Which of the three offers the project takes is part of the dependency's adoption. This is a reading
+of the license texts, not legal advice.
 
 ## The machine of reference
 
@@ -49,8 +49,8 @@ or an exception enters only with a primary source or a measurement.
   ([DCO.txt](../../DCO.txt)).
 - **The contract between the UI and the core changes only by an approved ADR**
   ([contract](../architecture/contract.md)).
-- **Nothing outside the scope enters**: databases, Grafana, remote work over SSH, notebooks. The only
-  container is the one of the CI that reproduces the machine of reference.
+- **Nothing outside the scope enters**: databases, Grafana, remote work over SSH, notebooks. The
+  only container is the one of the CI that reproduces the machine of reference.
 
 ## Engineering before code
 
