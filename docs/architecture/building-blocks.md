@@ -84,8 +84,8 @@ may skip layers downward (the domain uses `base` directly), never go up.
 | --- | --- | --- | --- | --- |
 | `base` | 00 | Vocabulary with no I/O: the errors with their named cause, `Deadline`, the `Clock` port, strong ids (`RequestId`, `Generation`, `JobId`), `CanonicalPath`, the units of a text position and their conversion per line | `std` | E7, E10, FM-19 |
 | `sys-fs` | 10 | Owned descriptors, reading, the atomic write, never following a link | `base` | NFR-DUR-02 |
-| `sys-io` | 11 | Pipe, pseudo-terminal, waiting on a descriptor | `base` | |
-| `sys-process` | 12 | The child process from an absolute program, its process group, its end. **The only place that creates a process** | `base`, `sys-io` | FM-05, FM-18 |
+| `sys-io` | 11 | Pipe, pseudo-terminal, waiting on a descriptor; the system calls stable `std` lacks come from P17 | `base` | |
+| `sys-process` | 12 | The child process from an absolute program, its process group, its end, its signals (P17). **The only place that creates a process** | `base`, `sys-io` | FM-05, FM-18 |
 | `codec` | 13 | JSON, with the crate of P10 | `base` | |
 | `rt` | 20 | The loop (a port), work classes, deadline, cancellation, generation. **Designed by the maintainer**; the model is P07 | `base` | E1 to E10, NFR-EXE-01, NFR-EXE-02 |
 | `storage` | 21 | The three XDG classes, the catalog of own files, the schema version | `base`, `sys-fs`, `codec` | FM-04, FM-13, NFR-DATA-01 |
