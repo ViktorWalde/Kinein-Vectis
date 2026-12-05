@@ -5,8 +5,8 @@ and the record of each gate's measurement. What each tool checks is in
 [static analysis](static-analysis-and-supply-chain.md); what each test proves, in the
 [test strategy](test-strategy.md).
 
-State on 2026-12-05: no gate and no CI exist. The CI below is the **proposal** the first crate
-puts into effect, for the maintainer's approval.
+State on 2026-12-05: no gate and no CI exist. The CI below is a **proposal** for the maintainer's
+approval; each job enters with the trigger it names, not before.
 
 ## The order
 
@@ -61,13 +61,14 @@ One workflow on GitHub Actions, which runs the same `cargo` commands a contribut
 toolchain of `rust-toolchain.toml` and `--locked`
 ([toolchain and build](toolchain-and-build.md)).
 
-| Job | Runs | Fails on |
-| --- | --- | --- |
-| Format and lint | `cargo fmt --all --check`; `cargo clippy --workspace --all-targets --locked` | A difference of layout; a warning or a Clippy finding |
-| Tests | `cargo test --workspace --locked`, in debug and with `--release` | A failing test; a warning |
-| Graphs | The check of the crate graph; the check of the dependency graph (P19) | An edge to an equal or higher rank; a refused license, advisory, crate or source |
-| Nightly | Miri, the sanitizer and a short fuzzing round (P09) | Undefined behavior; a crash |
-| Sign-off | Each commit of a pull request carries `Signed-off-by` ([DCO.txt](../../DCO.txt)) | A commit without it |
+| Job | Runs | Fails on | Enters with |
+| --- | --- | --- | --- |
+| Format and lint | `cargo fmt --all --check`; `cargo clippy --workspace --all-targets --locked` | A difference of layout; a warning or a Clippy finding | The first crate |
+| Tests | `cargo test --workspace --locked`, in debug and with `--release` | A failing test; a warning | The first crate |
+| Crate graph | The check of the crate graph | An edge to an equal or higher rank; `sys-process` used by a crate other than `launch` | The second crate |
+| Dependency graph | The check of P19 | A refused license, advisory, crate or source | The first dependency (P10) |
+| Nightly | Miri, the sanitizer and a short fuzzing round (P09) | Undefined behavior; a crash | The first `unsafe` block or the first parser of external input |
+| Sign-off | Each commit of a pull request carries `Signed-off-by` ([DCO.txt](../../DCO.txt)) | A commit without it | The first pull request of another author |
 
 The workflow itself is part of the supply chain
 ([threat model](../architecture/threat-model.md#the-build-and-the-shipped-binary)):
