@@ -46,7 +46,7 @@ process](contract.md#the-core-process)); a request past its deadline or cancelle
 ## External processes
 
 Answered by an owner ([the life of an external
-process](processes-and-trust.md#the-life-of-an-external-process)): a workspace without trust
+process](external-processes.md#the-life-of-an-external-process)): a workspace without trust
 (`WorkspaceUntrusted`); an `exec` that fails, with the system error; a deadline or a cancellation
 (`DeadlineExceeded`, `RequestCancelled`), with the signals of E8 to the process group. A non-zero
 exit or a signal is the result of the tool, not a failure of the boundary: the job reports the exit
@@ -61,7 +61,7 @@ answer past the cap depends on whether the core parses the output or the person 
 
 ## The LSP session
 
-Answered by an owner ([the LSP session](processes-and-trust.md#the-lsp-session)): the crash of
+Answered by an owner ([the LSP session](external-processes.md#the-lsp-session)): the crash of
 rust-analyzer, with no restart on its own; a request past its deadline or cancelled (E7).
 
 | Failure and detection | Cause | Answer | The person sees | Test |

@@ -96,7 +96,7 @@ stateDiagram-v2
 
 - **start** comes when the resource of the job is free: the same resource runs in series (E9).
 - **Cancelling** signals the cancellation to the work of the job and stops its processes by their
-  own machine ([processes](processes-and-trust.md#the-life-of-an-external-process)); **ended**
+  own machine ([processes](external-processes.md#the-life-of-an-external-process)); **ended**
   comes when all of it has stopped.
 - **The answer** of Cancelled is `RequestCancelled`, and of Expired `DeadlineExceeded` (E7). A
   result of a stale generation is never applied (E6).

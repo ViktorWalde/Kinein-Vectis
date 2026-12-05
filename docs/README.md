@@ -57,7 +57,8 @@ flowchart TD
 | [architecture/context.md](architecture/context.md) | Which processes exist, who decides what, and what the IDE exchanges with the outside |
 | [architecture/building-blocks.md](architecture/building-blocks.md) | Which crates the core has, their ranks, the ports and the roles of the files inside a crate |
 | [architecture/execution.md](architecture/execution.md) | Where work runs, who owns each piece of data, deadlines, cancellation and the life of a job |
-| [architecture/processes-and-trust.md](architecture/processes-and-trust.md) | How a process is born, what an untrusted workspace may do, the life of an LSP session |
+| [architecture/processes-and-trust.md](architecture/processes-and-trust.md) | How a process is born, what an untrusted workspace may do, and how a workspace gains trust |
+| [architecture/external-processes.md](architecture/external-processes.md) | How a process the core runs lives and is stopped, and the life of an LSP session |
 | [architecture/contract.md](architecture/contract.md) | The contract between the UI and the core, how it changes, and the life of the core process |
 | [architecture/editing.md](architecture/editing.md) | Who owns the text of a document, how an edit travels, how a large file degrades |
 | [architecture/text-and-positions.md](architecture/text-and-positions.md) | How bytes become text, how lines end, the unit of each position, and who converts |

@@ -74,7 +74,7 @@ flowchart LR
 | --- | --- | --- | --- |
 | The core connects to the network | I | Zero telemetry, and no connection without the person's gesture | NFR-PRIV-01 |
 | A secret of the environment reaches a tool or a record | I | The environment comes from an allow list; no secret is recorded | [launcher](processes-and-trust.md#the-launcher), NFR-OBS-01 |
-| A tool writes without end, or never ends | D | The output cap: past it, a tool whose output the core parses is stopped, and a process the person reads keeps only its end; the deadline, with the signals of E8 to the process group | [life of a process](processes-and-trust.md#the-life-of-an-external-process), [failures](failures.md#external-processes) |
+| A tool writes without end, or never ends | D | The output cap: past it, a tool whose output the core parses is stopped, and a process the person reads keeps only its end; the deadline, with the signals of E8 to the process group | [life of a process](external-processes.md#the-life-of-an-external-process), [failures](failures.md#external-processes) |
 | Which process ran, from where and why is unknown | R | Every launch is recorded with the program, the origin and the trust decision | NFR-SEC-02 |
 | rust-analyzer runs build scripts and procedural macros, and the project's configuration can replace `rustc` | E | rust-analyzer starts only with trust | [restricted mode](processes-and-trust.md#the-restricted-mode) |
 | A language server sends a malformed message | T, D | Never applied, not even in part; a fuzz target of the decoder | [failures](failures.md#the-lsp-session) |

@@ -124,7 +124,7 @@ Every position carries its unit in its type; only the conversions at a boundary 
 | launcher | The only path that creates a process in the core. It decides by origin and trust, and sets the program, arguments, directory, environment, deadline, output cap and process group | [processes and trust](architecture/processes-and-trust.md) |
 | tool | An external program the core runs through the launcher: `cargo`, `rustc`, rust-analyzer, rustfmt, Clippy, git; from the C level, the compilers, CMake and clangd | [processes and trust](architecture/processes-and-trust.md) |
 | environment | The variables an external process receives, from an allow list; never the whole inherited environment | [processes and trust](architecture/processes-and-trust.md) |
-| LSP session | One language server per workspace root, started by the launcher: rust-analyzer for Rust, clangd for C and C++. Each open document is synchronized in it by incremental `didChange` | [processes and trust](architecture/processes-and-trust.md) (FR-LSP-01) |
+| LSP session | One language server per workspace root, started by the launcher: rust-analyzer for Rust, clangd for C and C++. Each open document is synchronized in it by incremental `didChange` | [external processes](architecture/external-processes.md#the-lsp-session) (FR-LSP-01) |
 | crash | An end of a process that no shutdown asked for, or a start that fails | [contract](architecture/contract.md#the-core-process) |
 | diagnostic | A problem at a position, reported by a compiler or by a language server, with its column converted to the unit of the UI | [text and positions](architecture/text-and-positions.md#between-the-core-and-the-tools) |
 | tool setup | Installing and configuring tools and SDKs, in N1 and N2 | FR-SETUP-01 |
