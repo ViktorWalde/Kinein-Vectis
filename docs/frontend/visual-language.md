@@ -172,7 +172,8 @@ stroked `#91a0af` at 1.35, with the corner in the color of the type and its mark
 | From the C level: Makefile | `#52bce8` | A mark in `#54c8d8` |
 
 **The tree folders**, in `assets/icons/tree/`, closed and open, keep their own colors and are never
-tinted. **The application icon** is the amber icon, at 64x64 in `assets/icons/app/`.
+tinted. **The application icon** is the amber icon, in `assets/icons/app/`: the 1254x1254 master and the
+64x64 size.
 
 ## Motion
 
@@ -190,6 +191,5 @@ Every animation takes its duration from this table, and its curve: the standard 
 
 ## NOT VERIFIED
 
-- The 1254x1254 master of the application icon is not in the repository.
 - How Slint renders Noto Sans and DejaVu Sans Mono against the reference: the screenshots of the
   maintainer are the check.
