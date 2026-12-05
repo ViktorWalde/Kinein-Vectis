@@ -59,9 +59,8 @@ is ignored, to have a lint override a group the priority field needs to be used"
 | `iter_over_hash_type` | An arbitrary order that reaches the output or a test (SD-15) |
 | `todo`, `unimplemented` | Pending work left as a panic instead of a pending ID |
 
-`string_slice` and `iter_over_hash_type` may reject much correct code, since the core slices text
-everywhere: their cost is measured on the first crate (**proposal**: the slicing of text lives in
-one type of `base`, under one `#[expect]`).
+How much correct code `string_slice` and `iter_over_hash_type` reject is NOT VERIFIED; it is
+measured on the first crate.
 
 **The complexity of a function** is P18: Clippy states that `cognitive_complexity` does not measure
 what its name says, and keeps it in the restriction group "so as to not mislead users into using
