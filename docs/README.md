@@ -66,9 +66,9 @@ flowchart TD
 | [architecture/threat-model.md](architecture/threat-model.md) | What the IDE protects, from whom, the defense of each threat by STRIDE and the accepted risks |
 | **Frontend** | |
 | [frontend/visual-language.md](frontend/visual-language.md) | The colors, type, spacing, shapes, icons and motion of the interface |
-| [frontend/shell.md](frontend/shell.md) | The window, its areas, the overlays and the keyboard shortcuts |
+| [frontend/shell.md](frontend/shell.md) | How the window looks: its areas, the header, the rails, the status bar, the menus and the dialogs |
 | [frontend/components.md](frontend/components.md) | The anatomy, states and measures of each shared component |
-| [frontend/editor-view.md](frontend/editor-view.md) | How the editor area looks and behaves |
+| [frontend/editor-view.md](frontend/editor-view.md) | How the editor area looks |
 | [frontend/workspace-and-panels.md](frontend/workspace-and-panels.md) | The start screen, the workspace tree and the bottom panels |
 | **Decisions** | |
 | [decisions/ADR-0001-rust-and-slint.md](decisions/ADR-0001-rust-and-slint.md) | Why Rust for the whole IDE, the core first, the Slint frontend with the same look, and the order of the languages |
