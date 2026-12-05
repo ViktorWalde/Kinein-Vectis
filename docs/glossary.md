@@ -77,7 +77,7 @@ classDiagram
 | version | The number of one state of the text of a document. The core numbers it; each accepted delta makes a new one, and the same number reaches the UI, the LSP session and every result computed for it. It is the generation of the document | [editing](architecture/editing.md) |
 | version of record | The current version of a document in the core: the truth for the file, the draft and the LSP session | [editing](architecture/editing.md) |
 | base version | The version a delta or a proposal was computed on | [editing](architecture/editing.md) |
-| delta | One edit of the UI: the base version, the start (line and UTF-16 column), the number of UTF-16 code units removed and the inserted text. The core resolves the end on the text of the base version | [text and positions](architecture/text-and-positions.md#between-the-ui-and-the-core) |
+| delta | One edit of the UI: the base version, the start (line and byte column), the number of bytes removed and the inserted text. The core resolves the end on the text of the base version | [text and positions](architecture/text-and-positions.md#between-the-ui-and-the-core) |
 | acknowledgment | The core's answer to a delta, with the version it produced. Its whole shape belongs to the editing protocol (P05) | [editing](architecture/editing.md) |
 | proposal | A text change of the core (format, rename, fix) sent to the UI on a base version. The UI applies it only on that version, and it comes back as a delta | [editing](architecture/editing.md) |
 | divergence | A copy in the UI that differs from the document. The text and the version of the core replace the copy | [editing](architecture/editing.md) |
@@ -98,9 +98,10 @@ Every position carries its unit in its type; only the conversions at a boundary 
 | Term | Meaning | Name in the code | Owner |
 | --- | --- | --- | --- |
 | line | A line of a document, from 0, ended by `\n` | `LineIndex` | [text and positions](architecture/text-and-positions.md#inside-the-core) |
-| byte offset | A position in UTF-8 bytes: the unit inside the core | `ByteOffset` | [text and positions](architecture/text-and-positions.md#inside-the-core) |
-| UTF-16 column | A column in UTF-16 code units, from 0: the unit between the UI and the core | `Utf16Column` | [text and positions](architecture/text-and-positions.md#between-the-ui-and-the-core) |
-| scalar column | A column in Unicode scalar values, from 1, as `rustc` reports it in its JSON diagnostics ([rustc, JSON output](https://doc.rust-lang.org/rustc/json.html)) | | [text and positions](architecture/text-and-positions.md#between-the-core-and-the-tools) |
+| byte offset | A position in UTF-8 bytes from the start of a document: the unit inside the core | `ByteOffset` | [text and positions](architecture/text-and-positions.md#inside-the-core) |
+| byte column | A column in UTF-8 bytes from the start of a line, from 0: the unit between the UI and the core | `ByteColumn` | [text and positions](architecture/text-and-positions.md#between-the-ui-and-the-core) |
+| UTF-16 column | A column in UTF-16 code units: the unit of a language server that negotiates only `utf-16`, and of a debug adapter | `Utf16Column` | [text and positions](architecture/text-and-positions.md#between-the-core-and-the-tools) |
+| scalar column | A column in Unicode scalar values, from 1, as `rustc` reports it in its JSON diagnostics ([rustc, JSON output](https://doc.rust-lang.org/rustc/json.html)) | `ScalarColumn` | [text and positions](architecture/text-and-positions.md#between-the-core-and-the-tools) |
 | display column | A screen column as GCC reports it, from the C level: a tab reaches the next multiple of `-ftabstop`, and a wide character counts 2 | `DisplayColumn` | [text and positions](architecture/text-and-positions.md#between-the-core-and-the-tools) |
 | line ending | LF or CRLF. The core keeps only `\n` and writes back the line ending of the file | | [text and positions](architecture/text-and-positions.md#line-endings) |
 
@@ -147,7 +148,7 @@ Every position carries its unit in its type; only the conversions at a boundary 
 | profile | Cargo profile (`dev`, `release`: how Cargo builds); CMake profile (how a workspace builds its CMake project) | either one |
 | project | CMake project | the folder the person opens, which is the workspace |
 | package | package: a Cargo package | a package of the operating system |
-| column | UTF-16 column, scalar column, display column | any of them |
+| column | byte column, UTF-16 column, scalar column, display column | any of them |
 | environment | environment: the variables of a process | tool setup |
 | version | version: of a document | the product, protocol and schema versions |
 | settings | settings: of the person or of the workspace | a configuration recipe, the Cargo configuration (`.cargo/config.toml`) or the CMake configure step |
