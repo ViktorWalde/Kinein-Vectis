@@ -13,7 +13,7 @@ The maintainer's decision of 2026-11-14. State and cache follow the
 | Workspace settings, shareable | `<root>/.kinein/` | What a colleague should receive through git |
 | The person's state in the workspace | `$XDG_STATE_HOME/kinein-vectis/workspaces/<id>/` | Session, drafts, local choices |
 | Workspace cache | `$XDG_CACHE_HOME/kinein-vectis/workspaces/<id>/` | Derived and re-creatable |
-| Build tree, Rust | The Cargo target directory, where the workspace's own configuration places it (`target/` by default, [build cache](https://doc.rust-lang.org/cargo/reference/build-cache.html)) | The output of Cargo, shared with the person's own `cargo` commands |
+| Build tree, Rust | The Cargo target directory, where the workspace's own configuration places it (`target/` by default, [build cache](https://doc.rust-lang.org/cargo/reference/build-cache.html)) | The output of Cargo, shared with the person's own `cargo` commands (the maintainer's decision of 2026-12-05) |
 | Build tree, from the C level | `<root>/.kinein/build/`, with its own `.gitignore` | The output of CMake |
 
 - `<id>` derives from the canonical path of the root, and the state follows a workspace renamed on
