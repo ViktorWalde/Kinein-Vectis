@@ -40,7 +40,7 @@ was accepted on that date; one marked **proposal** waits for the pending decisio
 | --- | --- | --- | --- | --- |
 | NFR-SEC-01 | Without trust, nothing the workspace defines runs | Zero marks in the hostile project for the opening of the workspace, for each automatic request of the UI and for the first file of each language | Each path by which a workspace can run its own code, as a fixture ([hostile project](../architecture/processes-and-trust.md#the-hostile-project)) | The launcher and the hostile project test, with a mutant of the guard |
 | NFR-SEC-02 | Every process states where it came from | Every launch recorded with program, origin and trust decision | Launcher record | The origin is a mandatory field of the launch request |
-| NFR-SEC-03 | The core accepts no connection | Zero listening sockets of the core process, from its start to its shutdown (the maintainer's decision of 2026-11-26) | The sockets of the core listed from `/proc` after the opening of a workspace | Test with a mutant that opens a listening socket ([threat model](../architecture/threat-model.md#the-ui-and-the-core)) |
+| NFR-SEC-03 | The core accepts no connection | Zero listening sockets of the core process, from its start to its shutdown (the maintainer's decision of 2026-11-26) | The sockets of the core listed from `/proc` after the opening of a workspace | Test with a mutant that opens a listening socket ([threat model](../architecture/threat-model.md#the-frontend-and-the-core)) |
 | NFR-PRIV-01 | Zero telemetry; nothing leaves the machine without a gesture of the person | Zero network connections started by the core without an explicit request | Test with the network denied | The same test |
 
 ## Data and durability
