@@ -41,8 +41,8 @@ or an exception enters only with a primary source or a measurement.
 
 ## Organizational constraints
 
-- **One maintainer.** The maintainer writes the algorithms, the concurrency, the protocol and the
-  logic of the core, and decides every change of scope, architecture or rule.
+- **One maintainer.** The maintainer decides every change of scope, architecture or rule, and
+  approves the design of a change before its code is written.
 - **One branch, `main`.** A contributor's change arrives as a pull request
   ([CONTRIBUTING](../../CONTRIBUTING.md)).
 - **Every commit carries the sign-off of the Developer Certificate of Origin**
