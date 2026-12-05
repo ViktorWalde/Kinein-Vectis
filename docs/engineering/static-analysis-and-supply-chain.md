@@ -62,7 +62,7 @@ commit that adds it:
    before adoption
    ([threat model](../architecture/threat-model.md#the-build-and-the-shipped-binary)).
 4. **`unsafe`, C code and system calls:** how much of each, and who tests it
-   ([SD-18](silent-defects.md#unsafe-and-foreign-code)).
+   ([SD-11](silent-defects.md#unsafe-and-foreign-code)).
 5. **Processes, threads and the network:** none, or only through the launcher and `rt`; a
    connection only after a gesture of the person (NFR-SEC-03).
 6. **The cost:** the crates it pulls in, its last release and its maintainers, from the crates.io
