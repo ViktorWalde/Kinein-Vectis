@@ -13,7 +13,7 @@ The maintainer's decision of 2026-11-14. State and cache follow the
 | Workspace settings, shareable | `<root>/.kinein/` | What a colleague should receive through git |
 | The person's state in the workspace | `$XDG_STATE_HOME/kinein-vectis/workspaces/<id>/` | Session, drafts, local choices |
 | Workspace cache | `$XDG_CACHE_HOME/kinein-vectis/workspaces/<id>/` | Derived and re-creatable |
-| Build tree, Rust | The Cargo target directory, where the workspace's own configuration places it (`target/` by default, [build cache](https://doc.rust-lang.org/cargo/reference/build-cache.html)) | The output of Cargo, shared with the person's own `cargo` commands (the maintainer's decision of 2026-12-05) |
+| Build tree, Rust | The Cargo target and build directories, where the workspace's own configuration places them (both `target/` by default, [build cache](https://doc.rust-lang.org/cargo/reference/build-cache.html)) | The output of Cargo, shared with the person's own `cargo` commands (the maintainer's decision of 2026-12-05) |
 | Build tree, from the C level | `<root>/.kinein/build/`, with its own `.gitignore` | The output of CMake |
 
 - `<id>` derives from the canonical path of the root, and the state follows a workspace renamed on
@@ -33,7 +33,7 @@ The maintainer's decision of 2026-11-14. State and cache follow the
 | --- | --- |
 | Atomic write: a temporary file in the same directory, `fsync`, rename, `fsync` of the directory | NFR-DUR-02 |
 | Write with the expected content: if the disk changed since the read, the write is refused with the conflict | IntelliJ IDEA 2026.3: the file is refreshed before each write (`FileDocumentManagerImpl.doSaveDocument`) |
-| An own file: never through a link, never what is not a regular file | CWE-59, link following ([MITRE](https://cwe.mitre.org/data/definitions/59.html)) |
+| An own file: never through a link, never what is not a regular file; opened with `O_NOFOLLOW`, so no check races the open, a flag that comes with P17 | CWE-59, link following ([MITRE](https://cwe.mitre.org/data/definitions/59.html)) |
 | A workspace file that is a link: the save writes its target, with the temporary file in the directory of the target, so the link stays | IntelliJ IDEA 2026.3 writes the path, which follows the link (`LocalFileSystemBase.getOutputStream`, `SafeFileOutputStream`); the maintainer's decision of 2026-11-26 |
 | Own directories are created with mode 0700 and own files with 0600, the mode given at creation | A draft holds typed text, and with the umask 0002 that Pop!_OS 26.04 gives a session (`USERGROUPS_ENAB yes` in `/etc/login.defs`, applied by `pam_umask`; measured on 2026-11-30) a new directory gets 0775 and a new file 0664 (CWE-732, [MITRE](https://cwe.mitre.org/data/definitions/732.html)); the maintainer's decision of 2026-11-26. In `std`, `OpenOptionsExt::mode` "sets the mode bits that a new file will be created with" ([OpenOptionsExt](https://doc.rust-lang.org/std/os/unix/fs/trait.OpenOptionsExt.html)) |
 | Never overwrite a file that is not understood (a newer schema version): warn and preserve | The design of the core |
