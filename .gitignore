@@ -1,0 +1,10 @@
+/target/
+*.log
+.idea/
+.vscode/
+CLAUDE.md
+.claude/
+AGENTS.md
+AGENTS.override.md
+.codex/
+.agents/
