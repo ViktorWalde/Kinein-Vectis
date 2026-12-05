@@ -19,9 +19,8 @@ State on 2026-12-05: no test exists. Each layer below is born with the first cod
   so they must not depend "on any shared state, including a shared environment" ([The Book][book]).
   `set_var` "is sound to call in a single-threaded program" ([set_var][set-var]), and the 2024
   edition marks it `unsafe` ([newly unsafe functions][unsafe-2024]), so `forbid(unsafe_code)`
-  rejects it at compile time. `HOME` and `XDG_*` reach the core as parameters, or as the
-  environment of a child process, and point to a temporary directory; no test changes the current
-  directory of its own process.
+  rejects it at compile time. No test changes the current directory of its own process, and no
+  test reads or writes the directories of the person who runs it.
 - **A test states the observable contract,** not the implementation; a refactoring does not edit
   the tests that prove it.
 - **Every guard has a mutant** that disables it and must fail the test.
@@ -92,8 +91,6 @@ flowchart LR
 
 - **Before and after,** always with the same fixture, the same method, the release profile and the
   machine of reference; each measurement states its date, binary, profile and method.
-- **The numbers of the core come from its own records** (NFR-OBS-01): the record of each request
-  has its duration, so the measurement reads the product, not a micro-benchmark (**proposal**).
 - **The editor** (NFR-EDIT-02): first the component alone, then the integrated product, by the same
   method ([editing](../architecture/editing.md#acceptance)). At 1280x800: key to frame (p95 and
   worst case), opening to the first frame, CPU while typing, and RSS. The rounds of the reference
