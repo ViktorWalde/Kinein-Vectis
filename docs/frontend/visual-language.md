@@ -25,7 +25,7 @@ editor, the bottom panel) share the island, with no border, split by thin divide
 | `background-0` | `#141517` | The deepest level: inset fields, lists inside a card, the text on an accented control |
 | `background-1` | `#191a1c` | The island; a panel frame |
 | `background-2` | `#1f2023` | A raised surface: a tooltip, a tile |
-| `background-editor` | `#191a1c` | The editor and the terminal, the color of the island |
+| `background-editor` | `#191a1c` | The value of the island; the text of a terminal cell with no background, under inverse video |
 | `surface-1` | `#1e1f22` | A panel inside the island |
 | `surface-2` | `#2b2d30` | The fill of a control at rest or under the pointer |
 | `surface-selected` | `#33353b` | A selected row or tab; a pressed toggle |
@@ -72,7 +72,7 @@ The states every control shares; each component states its own in [components](c
 
 ## Code
 
-Each kind of range the core sends is drawn in one color, on `background-editor`:
+Each kind of range the core sends is drawn in one color; the contrast is on the island, `#191a1c`:
 
 | Kind | Value | Contrast |
 | --- | --- | --- |
@@ -114,10 +114,14 @@ The colors of the application icon, and the only colors of the start screen
 
 ## Type
 
-- **Interface:** Inter, then Noto Sans, then the generic sans-serif. **Code and terminal:** the
-  generic monospace family.
-- On the machine of reference, Inter is not installed: fontconfig resolves the interface to Noto
-  Sans and monospace to DejaVu Sans Mono (`fc-match`, 2026-12-05).
+- **Interface:** Noto Sans, embedded in the frontend, in the weights 400, 600 and 700, so the
+  interface does not depend on the fonts of the system (the maintainer's decision of 2026-12-05).
+  A font a `.slint` file imports "instructs the Slint compiler to include the font"
+  ([fonts](https://docs.slint.dev/latest/docs/slint/guide/development/fonts/)). Under the SIL Open
+  Font License 1.1 the fonts "can be bundled, embedded, redistributed and/or sold with any
+  software" ([OFL.txt](https://github.com/notofonts/latin-greek-cyrillic/blob/main/OFL.txt)).
+- **Code and terminal:** the generic monospace family, which fontconfig resolves to DejaVu Sans
+  Mono on the machine of reference (`fc-match`, 2026-12-05).
 
 | Role | Size | Role | Size |
 | --- | --- | --- | --- |
@@ -127,7 +131,7 @@ The colors of the application icon, and the only colors of the start screen
 | `body` | 12 | `hero` | 40, the title of the start screen |
 | `medium` | 13 | `status` | 12, the status bar |
 | `large` | 14 | `tree`, `terminal`, `panel-title` | 13 |
-| `editor` | 14 by default; a setting of the person (FR-SET-01) | | |
+| `editor` | 14 by default; a setting (FR-SET-01) | | |
 
 ## Spacing and shapes
 
@@ -169,7 +173,7 @@ drawing gets the `file` icon.
 | `Cargo.toml` | `#e98652` | A crate in `#e99b54` |
 | Markdown | `#91a0af` | A mark in `#d6dde5` |
 | YAML | `#c58cf2` | A mark in `#c58cf2` |
-| From the C level: C, C header, C++, C++ header, `CMakeLists.txt` | `#55aaff` | A letter in `#62b4f5`; the CMake file, a triangle in `#e05252`, `#55aaff` and `#63c174` |
+| From the C level: C, C header, C++, C++ header, `CMakeLists.txt` | `#55aaff` | A letter in `#62b4f5`; the CMake file, three triangles in `#e05252`, `#55aaff` and `#63c174` |
 | From the C level: Makefile | `#52bce8` | A mark in `#54c8d8` |
 
 **The tree folders** are two images, closed and open, in their own colors, never tinted. **The
@@ -191,7 +195,6 @@ Every animation takes its duration from this table, and its curve: the standard 
 
 ## NOT VERIFIED
 
-- The geometry of the icons and the two folder images are not in this repository yet.
-- The drawing of each mark of the file types is described, not specified point by point.
+- The geometry of the icons, file type marks included, and the two folder images are not here yet.
 - How Slint renders Noto Sans and DejaVu Sans Mono against the reference: the screenshots of the
   maintainer are the check.
