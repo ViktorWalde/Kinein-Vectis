@@ -16,24 +16,26 @@ page keeps only the reason of each choice.
 | --- | --- | --- |
 | Lint levels of rustc and Clippy | `[workspace.lints]` of the root `Cargo.toml`; each member declares `[lints] workspace = true` | The compiler and Clippy, in every build and in the CI |
 | Warnings fail the build | `build.warnings = "deny"` in the `.cargo/config.toml` of the repository | Cargo, locally and in the CI alike |
-| Thresholds and disallowed methods | `clippy.toml` at the root | Clippy |
-| Layout of the code | rustfmt with its default configuration | `cargo fmt --check`, in the CI |
+| Thresholds and disallowed methods | `clippy.toml` at the root, and one in the crate a list allows ([static analysis](static-analysis-and-supply-chain.md#clippy)) | Clippy |
+| Layout of the code | `rustfmt.toml` at the root: the edition and the style edition, every other option at its default | `cargo fmt --check`, in the CI |
 | Dependency direction and restricted crates | The manifests and the rank of each crate | The check of the crate graph ([building blocks](../architecture/building-blocks.md#what-enforces-each-rule)) |
 | Every other rule on this page | This page | Review |
 
 - **Warnings:** Cargo's `build.warnings = "deny"` makes Cargo "emit an error for a crate that has
   lint warnings", and only for local packages ([build.warnings][build-warnings]). A contributor's
   build fails where the CI fails (NFR-QUA-01).
-- **A member that does not inherit** builds with the default levels, and nothing fails: the
-  workspace table is "lint configuration to be inherited by members of a workspace"
-  ([workspace lints][ws-lints]). So the check of the crate graph also rejects a member without
-  `[lints] workspace = true` (**proposal**).
+- **A member that does not inherit** builds with the default levels: the workspace table is "lint
+  configuration to be inherited by members of a workspace" ([workspace lints][ws-lints]). Cargo's
+  own lint `missing_lints_inheritance`, a warning by default, reports a member with no `[lints]`
+  table: "Many people mistakenly think that `workspace.lints` is implicitly inherited when it is
+  not" ([Cargo lints][cargo-lints]).
 
 ## Lint levels
 
 | Tool, group or lint | Level | Reason |
 | --- | --- | --- |
-| `unsafe_code`, a lint of rustc | `forbid` | NFR-QUA-05: `forbid` "can not be overridden to be anything lower than an error", short of `--cap-lints` ([forbid][forbid]). A crate an ADR names states its own level (P08, P17) |
+| `unsafe_code`, a lint of rustc | `forbid` | NFR-QUA-05: `forbid` "can not be overridden to be anything lower than an error", short of `--cap-lints` ([forbid][forbid]). A crate an ADR names cannot lower a `forbid` it inherits, so how it states its own level is decided with that ADR (P08, P17) |
+| `clippy::disallowed_methods` | `forbid` | A function in its place ([static analysis](static-analysis-and-supply-chain.md#clippy)): `forbid` "forbids changing the lint level afterwards" ([lint check attributes][expect]), so no crate turns the list off with an `#[expect]` |
 | `clippy::all`: correctness, suspicious, style, complexity, perf | `deny`, priority -1 | The groups Clippy enables by default ([groups][clippy-groups]) |
 | `clippy::pedantic` | `warn`, priority -1; denied by `build.warnings` | "lints which are rather strict or have occasional false positives": one of them is turned off in the manifest only with its reason |
 | `clippy::nursery` | `allow` | "new lints that are still under development" |
@@ -50,14 +52,16 @@ is ignored, to have a lint override a group the priority field needs to be used"
 | `let_underscore_must_use`, `unused_result_ok`, `map_err_ignore` | An error discarded or stripped of its cause (SD-09) |
 | `allow_attributes`, `allow_attributes_without_reason` | A suppression with no reason, or one that outlives its cause |
 | `unwrap_used` (allowed in tests by `allow-unwrap-in-tests`) | A panic with no stated invariant (E5) |
-| `print_stdout`, `print_stderr`, `dbg_macro` | Text on the standard output of the core, which is the wire of the contract (SD-10) |
+| `print_stdout` | Text printed on the standard output of the core, which is the wire of the contract (SD-10) |
+| `print_stderr`, `dbg_macro` | Debugging output left in the code: `dbg!` prints "to stderr" ([dbg][dbg]) |
 | `exit`, `mem_forget` | Destructors skipped in silence (SD-07, SD-06) |
 | `string_slice` | Text sliced off a character boundary (SD-04) |
 | `iter_over_hash_type` | An arbitrary order that reaches the output or a test (SD-15) |
 | `todo`, `unimplemented` | Pending work left as a panic instead of a pending ID |
 
-`disallowed_methods` belongs to the style group, so it is on by default; its lists are in
-`clippy.toml` and in [static analysis](static-analysis-and-supply-chain.md#clippy).
+`string_slice` and `iter_over_hash_type` may reject much correct code, since the core slices text
+everywhere: their cost is measured on the first crate (**proposal**: the slicing of text lives in
+one type of `base`, under one `#[expect]`).
 
 **The complexity of a function** is P18: Clippy states that `cognitive_complexity` does not measure
 what its name says, and keeps it in the restriction group "so as to not mislead users into using
@@ -103,8 +107,9 @@ Visibility and text:
 ## Suppressions
 
 - **A lint is suppressed only by `#[expect(<lint>, reason = "<why>")]`** on the narrowest item.
-  `#[expect]` reports when "the expectation is unfulfilled" ([lint check attributes][expect]), so a
-  suppression whose cause is gone fails the build.
+  An `#[expect]` will "issue a warning, if the expectation is unfulfilled"
+  ([lint check attributes][expect]), and `build.warnings` turns that warning into an error, so a
+  suppression whose cause is gone fails the build. A lint at `forbid` admits no suppression.
 - **Never** `#[allow]`, a suppression at crate level, a level lowered in `[lints]` or `--cap-lints`
   to get a build through.
 
@@ -150,6 +155,8 @@ this standard.
 [forbid]: https://doc.rust-lang.org/rustc/lints/levels.html#forbid
 [clippy-groups]: https://github.com/rust-lang/rust-clippy/blob/master/README.md
 [cognitive]: https://clippy.rust-lang.org/master/index.html#cognitive_complexity
+[cargo-lints]: https://doc.rust-lang.org/cargo/reference/lints.html#missing_lints_inheritance
+[dbg]: https://doc.rust-lang.org/std/macro.dbg.html
 [groups-priority]: https://clippy.rust-lang.org/master/index.html#lint_groups_priority
 [api-types]: https://rust-lang.github.io/api-guidelines/type-safety.html
 [result]: https://doc.rust-lang.org/std/result/index.html
