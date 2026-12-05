@@ -22,7 +22,7 @@ editor, the bottom panel) share the island, with no border, split by thin divide
 | --- | --- | --- |
 | `frame` | `#26282c` | The window, under the header, the rails and the status bar |
 | `frame-accent-tint` | `#373328` | The amber veil of the frame (the frame mixed with 8% of `accent`); the chosen segment of a segmented control |
-| `background-0` | `#141517` | The deepest level: inset fields, lists inside a card, the text on an accented control |
+| `background-0` | `#141517` | The deepest level: the text area of the editor and every inset surface, fields, lists inside a card, the text on an accented control |
 | `background-1` | `#191a1c` | The island; a panel frame |
 | `background-2` | `#1f2023` | A raised surface: a tooltip, a tile |
 | `background-editor` | `#191a1c` | The value of the island; the text of a terminal cell with no background, under inverse video |
@@ -72,19 +72,20 @@ The states every control shares; each component states its own in [components](c
 
 ## Code
 
-Each kind of range the core sends is drawn in one color; the contrast is on the island, `#191a1c`:
+Each kind of range the core sends is drawn in one color; the contrast is on the text area of the
+editor, `background-0` (`#141517`):
 
 | Kind | Value | Contrast |
 | --- | --- | --- |
-| Keyword | `#ffbb00` | 10.3 |
-| String | `#7fbf7f` | 8.0 |
-| Comment | `#8f8a7c` | 5.1 |
-| Number | `#7aa2d8` | 6.6 |
-| Macro, attribute | `#d16d6d` | 5.1 |
-| Type, module | `#5fb3ac` | 7.1 |
-| Function, method | `#d8a657` | 7.9 |
-| Variable | `#cdd6e4` | 11.9 |
-| Field, enum member | `#b48ead` | 6.1 |
+| Keyword | `#ffbb00` | 10.8 |
+| String | `#7fbf7f` | 8.4 |
+| Comment | `#8f8a7c` | 5.3 |
+| Number | `#7aa2d8` | 6.9 |
+| Macro, attribute | `#d16d6d` | 5.3 |
+| Type, module | `#5fb3ac` | 7.4 |
+| Function, method | `#d8a657` | 8.3 |
+| Variable | `#cdd6e4` | 12.5 |
+| Field, enum member | `#b48ead` | 6.4 |
 | Background of a search match | `#4a3a12` | — |
 | Background of the current search match | `#8a6a1a` | — |
 
@@ -172,8 +173,8 @@ stroked `#91a0af` at 1.35, with the corner in the color of the type and its mark
 | From the C level: Makefile | `#52bce8` | A mark in `#54c8d8` |
 
 **The tree folders**, in `assets/icons/tree/`, closed and open, keep their own colors and are never
-tinted. **The application icon** is the amber icon, in `assets/icons/app/`: the 1254x1254 master and the
-64x64 size.
+tinted. **The application icon** is the amber icon, in `assets/icons/app/`: the 1254x1254 master and
+the 64x64 size.
 
 ## Motion
 
