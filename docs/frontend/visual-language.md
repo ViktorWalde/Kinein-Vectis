@@ -105,7 +105,7 @@ The 16 colors of the terminal, normal (0 to 7) and bright (8 to 15):
 
 ## Brand
 
-The colors of the application icon, and the only colors of the start screen
+The colors of the application icon and of the backdrop of the start screen
 ([workspace and panels](workspace-and-panels.md)): `brand-ink` `#0f1215`, `brand-slate` `#45494f`,
 `brand-amber-deep` `#a25b00`, `brand-amber` `#fbb119` and `brand-ember` `#231203`.
 
@@ -185,7 +185,7 @@ the 64x64 size.
 | `motion-caret-blink` | 520 ms | The caret's blink |
 | `motion-pulse` | 600 ms | Each half of the pulse of a running action: opacity from 1 to 0.3, and back |
 | `motion-progress` | 900 ms | Each sweep of an indeterminate progress bar |
-| `motion-wave` | 14 s per cycle, at 20 steps per second | The wave of the start screen |
+| `motion-wave` | 14 s, at 20 steps per second | The period of the wave of the start screen: one sweep of a crest, end to end |
 
 Every animation takes its duration from this table, and its curve: the standard cubic ease-out,
 `1 - (1 - t)^3`, or the pendulum sine ease-in-out, `(1 - cos(pi t)) / 2`.
