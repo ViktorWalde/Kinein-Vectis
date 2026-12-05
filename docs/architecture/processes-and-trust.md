@@ -8,7 +8,8 @@ is in [external processes](external-processes.md).
 ## The launcher
 
 The launcher, designed by the maintainer, is the only path that creates a process in the core:
-`std::process::Command`, `CommandExt::exec`, a pseudo-terminal, any `fork`, `exec*` or `posix_spawn*`. The launch request carries, by type:
+`std::process::Command`, `CommandExt::exec`, a pseudo-terminal, any `fork`, `exec*` or
+`posix_spawn*`. The launch request carries, by type:
 
 | Field | Why |
 | --- | --- |
@@ -27,32 +28,37 @@ flowchart LR
 ```
 
 - **The program is an absolute path** (CWE-426). "If `program` is not an absolute path, the `PATH`
-  environment variable will be searched in an OS-defined way" ([Command](https://doc.rust-lang.org/std/process/struct.Command.html)), and an empty
-  entry of `PATH` means the current directory ([environ(7)](https://man7.org/linux/man-pages/man7/environ.7.html)), here the workspace.
+  environment variable will be searched in an OS-defined way"
+  ([Command](https://doc.rust-lang.org/std/process/struct.Command.html)), and an empty entry of
+  `PATH` means the current directory
+  ([environ(7)](https://man7.org/linux/man-pages/man7/environ.7.html)), here the workspace.
   Detection resolves each program and skips an empty or relative entry of `PATH` and a directory
   inside the workspace.
 - **An operand from the workspace is never an option** (CWE-88): a path goes absolute; a branch or a
-  revision goes after `--end-of-options` ([gitcli](https://git-scm.com/docs/gitcli)); a tool with no such marker never
-  receives one.
+  revision goes after `--end-of-options` ([gitcli](https://git-scm.com/docs/gitcli)); a tool with no
+  such marker never receives one.
 - **A program the workspace names belongs to the workspace**, wherever it is named: a toolchain of
   `rust-toolchain.toml`, a program of `.cargo/config.toml`, a command of `rust-analyzer.toml`, the
   configuration of git, and from the C level a compiler of a CMake preset or a toolchain file.
 - **An `exec` failure** returns as a typed error with the system error, with no abort (FM-18):
-  `spawn` "returns an `io::Error` if the child process could not be spawned" ([Command](https://doc.rust-lang.org/std/process/struct.Command.html)).
+  `spawn` "returns an `io::Error` if the child process could not be spawned"
+  ([Command](https://doc.rust-lang.org/std/process/struct.Command.html)).
 - **Every launch is recorded at its final state**: program, origin, decision, duration, exit status
   and deadline (NFR-SEC-02). The tests also go through the launcher, with fake tools.
 
 **What enforces "only the launcher creates processes":** Clippy's `disallowed_methods`, allowed only
-in `sys-process`, which only `launch` may depend on ([building blocks](building-blocks.md#what-enforces-each-rule)).
-A lint sees only the project's own code: a dependency that creates processes is refused, or its use
-goes through the launcher ([supply chain](../engineering/static-analysis-and-supply-chain.md)).
+in `sys-process`, which only `launch` may depend on
+([building blocks](building-blocks.md#what-enforces-each-rule)). A lint sees only the project's own
+code: a dependency that creates processes is refused, or its use goes through the launcher
+([supply chain](../engineering/static-analysis-and-supply-chain.md)).
 
 ## The restricted mode
 
 A workspace without trust: browsing, editing, searching and highlighting work, and nothing the
 workspace defines runs. RustRover 2026.3 calls it safe mode: "Cargo importing is disabled. As a
 result, build scripts and macros are not executed", "The Rust compiler (rustc) is disabled", and
-Cargo Check, Clippy and Rustfmt are disabled ([project security](https://www.jetbrains.com/help/rust/project-security.html)).
+Cargo Check, Clippy and Rustfmt are disabled
+([project security](https://www.jetbrains.com/help/rust/project-security.html)).
 
 | Capability | Without trust | With trust |
 | --- | --- | --- |
@@ -63,15 +69,18 @@ Cargo Check, Clippy and Rustfmt are disabled ([project security](https://www.jet
 | Git | Off, with a notice | Yes |
 | Terminal | Asks for trust on the gesture | Yes |
 
-- **rust-analyzer needs trust.** Its manual states that it "assumes that all code is trusted":
-  build scripts and procedural macros run by default, and `.cargo/config` and `rust-toolchain.toml`
-  "can override `rustc` with an arbitrary executable" ([security](https://rust-analyzer.github.io/book/security.html)). Its VS Code
-  extension declares `"untrustedWorkspaces": { "supported": false }`, and the Restricted Mode of
-  Zed keeps "Language servers from being installed and spawned" ([worktree trust](https://zed.dev/docs/worktree-trust)).
+- **rust-analyzer needs trust.** Its manual states that it "assumes that all code is trusted": build
+  scripts and procedural macros run by default, and `.cargo/config` and `rust-toolchain.toml` "can
+  override `rustc` with an arbitrary executable"
+  ([security](https://rust-analyzer.github.io/book/security.html)). Its VS Code extension declares
+  `"untrustedWorkspaces": { "supported": false }`, and the Restricted Mode of Zed keeps "Language
+  servers from being installed and spawned" ([worktree trust](https://zed.dev/docs/worktree-trust)).
 - **The terminal** asks for trust, as in VS Code: a shell can run code of the workspace when it
-  starts ([Workspace Trust](https://code.visualstudio.com/docs/editing/workspaces/workspace-trust)). Its environment is the person's, not the allow list.
+  starts ([Workspace Trust](https://code.visualstudio.com/docs/editing/workspaces/workspace-trust)).
+  Its environment is the person's, not the allow list.
 - **The rule lives in the launcher**: the core refuses, not the frontend (FM-14). Trust stays in the
-  person's global state, by the canonical root, with the trusted folders (RustRover's Trusted Locations).
+  person's global state, by the canonical root, with the trusted folders (RustRover's Trusted
+  Locations).
 
 ## The hostile project
 
@@ -119,8 +128,8 @@ stateDiagram-v2
 | Closing | — | — | The removal is stored for the next opening | — | Closed |
 | Closed | — | — | — | — | — |
 
-- **grant** starts the LSP session and the gestures of the restricted mode. The person sees the trust
-  state at every change and, after a revoke, that it applies at the next opening.
+- **grant** starts the LSP session and the gestures of the restricted mode. The person sees the
+  trust state at every change and, after a revoke, that it applies at the next opening.
 - **close** saves every document with unsaved edits, cancels the jobs and stops the LSP session;
   **closed** comes when all have ended, and the core process shuts down.
 - **Acceptance:** a table test drives every cell; a mutant that lets revoke leave Trusted, or grant
