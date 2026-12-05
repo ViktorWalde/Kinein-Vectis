@@ -26,11 +26,11 @@ What the Slint documentation states, read on 2026-12-05 (the pages of the next, 
   underlined and colored sections" from CommonMark with HTML tags
   ([StyledText](https://docs.slint.dev/latest/docs/slint/reference/elements/styledtext/)); the
   version that brings it is not stated. The issues "Rich text editor" (#2723) and #1325 are open;
-  #10928, a code editor prototype of the community, was closed on 2026-03-02 and is not evaluated.
+  #10928, a code editor built by the community, was closed on 2026-03-02 and is not evaluated.
 
 The criteria of P06 follow from this file: the component reports each edit as a position and a
-length, not as the whole text, or every keystroke costs the whole file (FM-03); it draws ranges in
-the colors the core sends; it reaches the limits of NFR-EDIT-02.
+length, not as the whole text, or every keystroke costs the whole file (FM-03); it draws each range
+the core sends in the color of its kind ([visual language](../frontend/visual-language.md#code)); it reaches the limits of NFR-EDIT-02.
 
 ## Size limits
 
