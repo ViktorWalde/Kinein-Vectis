@@ -57,7 +57,7 @@ flowchart LR
 | ID | Defect | Why the compiler accepts it | Defense | Enforced by |
 | --- | --- | --- | --- | --- |
 | SD-09 | An error discarded | `let _ = f();` is "idiomatic" for a value discarded on purpose ([must_use][must-use]), so the lint stays silent; a failed send "means that the data will never be received" ([Sender][sender]) | Every `Result` is handled or propagated with its cause | `let_underscore_must_use`, `unused_result_ok`, `map_err_ignore` |
-| SD-10 | Text on the standard output of the core | The core speaks the contract over its standard streams (`StdioTransport`, [contract](../architecture/contract.md)); a `println!` compiles and corrupts the next message | Output only through the transport; records through the structured log (NFR-OBS-01) | `print_stdout`, `print_stderr`, `dbg_macro`; the contract test |
+| SD-10 | Text on the standard output of the core | The core speaks the contract over its standard streams (`StdioTransport`, [contract](../architecture/contract.md)); a `println!` or a write to `io::stdout()` compiles and corrupts the next message | Output only through the transport; records through the structured log (NFR-OBS-01); a dependency that prints is found at adoption | `print_stdout`; `std::io::stdout` disallowed outside `protocol` (**proposal**, [static analysis](static-analysis-and-supply-chain.md#clippy)); the contract test |
 
 ## Concurrency
 
@@ -80,7 +80,7 @@ flowchart LR
 
 | ID | Defect | Why the compiler accepts it | Defense | Enforced by |
 | --- | --- | --- | --- | --- |
-| SD-18 | Undefined behavior in `unsafe` or in C | Inside `unsafe` the programmer upholds the invariants; the C runtime of tree-sitter is not Rust ([threat model](../architecture/threat-model.md)) | No `unsafe` in the project's own crates (NFR-QUA-05); Miri on a crate an ADR names; a fuzz target for the use of tree-sitter | `forbid(unsafe_code)`; the nightly job of P09 ([static analysis](static-analysis-and-supply-chain.md#the-checks-that-need-a-nightly-toolchain)) |
+| SD-18 | Undefined behavior in `unsafe` or in C | Inside `unsafe` the programmer upholds the invariants; the C runtime of tree-sitter is not Rust ([threat model](../architecture/threat-model.md)) | No `unsafe` in the project's own crates (NFR-QUA-05), and Miri on a crate an ADR names. The `unsafe` code of the dependencies and the C of tree-sitter remain: read at adoption, reached by a fuzz target per input, run under the sanitizer | `forbid(unsafe_code)`; the [dependency policy](static-analysis-and-supply-chain.md#the-dependency-policy); the nightly job of P09 ([static analysis](static-analysis-and-supply-chain.md#the-checks-that-need-a-nightly-toolchain)) |
 
 The quotations were read on 2026-12-05: the Reference and the Nomicon on their `master` sources,
 the standard library on the documentation of std 1.100.1.
