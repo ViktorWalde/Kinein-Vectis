@@ -117,10 +117,10 @@ flowchart LR
 
 - **The code of a trusted workspace** runs with the person's rights, with no sandbox, as in
   RustRover 2026.3 and VS Code. The grant of trust is the boundary.
-- **rust-analyzer parses hostile source** with the person's rights, and tree-sitter, whose runtime is
-  written in C, does so inside the core process. A memory defect in either runs with those rights.
-  Upstream, tree-sitter runs its tests under ASan and UBSan (`sanitize.yml`); the core fuzzes its
-  own use of tree-sitter.
+- **rust-analyzer parses hostile source** with the person's rights, and tree-sitter, whose runtime
+  is written in C, does so inside the core process. A memory defect in either runs with those
+  rights. Upstream, tree-sitter runs its tests under ASan and UBSan (`sanitize.yml`); the core
+  fuzzes its own use of tree-sitter.
 - **A workspace file that is a link** is saved to its target, which may lie outside the workspace,
   as in IntelliJ IDEA ([writing rules](persistence.md#writing-rules)). The content is the person's.
 - **Another process of the same user, root and physical access** already hold the person's rights.
