@@ -116,7 +116,7 @@ Answered by an owner: a stale result (E6) and a panic (E5), both in
 
 | Failure and detection | Cause | Answer | The person sees | Test |
 | --- | --- | --- | --- | --- |
-| **A panic, or memory exhausted** | — | The core ends, with the cause in the log where the panic strategy of P08 allows it; [the core process](contract.md#the-core-process) starts it again, and the drafts bring the text back (NFR-DUR-01) | The notice of a restart | A fault injected in a job ends the core with its cause in the log; a mutant that catches the panic and goes on fails the test |
+| **A panic in any thread, or memory exhausted** | — | The core process ends, whatever thread panicked (E5), with the cause in the log; [the core process](contract.md#the-core-process) starts it again, and the drafts bring the text back (NFR-DUR-01) | The notice of a restart | The core binary runs as a child process; a fault injected in a worker thread ends it with its cause in the log; a mutant that catches the panic, or that lets the thread end alone, fails the test |
 
 - **Why the process ends:** after a broken invariant the state of the core is unknown, and going on
   could write a corrupt state to the disk. When an allocation fails, a binary that links `std`
