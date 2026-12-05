@@ -93,7 +93,7 @@ right group; the left group is cut before it reaches the right one. Text is `sta
 
 | Item | Look |
 | --- | --- |
-| Path of the active file | Breadcrumbs, as wide as the path, up to 45% of the bar or 160 px, whichever is larger |
+| Path of the active file | Breadcrumbs, as wide as the path, up to 45% of the bar or 160 px, whichever is larger: each part in `small` (11) and `text-muted`, the last in `text-secondary`, with "›" in `text-muted` between them, 4 px apart |
 | A running job | Its title in `accent`, then a track 96x4 in `surface-2`, fully rounded, filled in `accent` by its progress; with no known progress, a 28 px `accent` segment sweeps the track, each way in `motion-progress`. Its message follows in monospace and `text-muted`, at most 320 px, cut with an ellipsis; then a compact icon button with `close` that cancels it |
 | Cursor | "Ln:Col" in monospace and `text-muted` |
 | Language servers | A summary in `text-muted`, `error-soft` when one failed |
