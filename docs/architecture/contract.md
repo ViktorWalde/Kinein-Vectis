@@ -5,7 +5,7 @@ changes, and the life of the core process.
 
 ## The contract
 
-The maintainer designs the contract by ADR before the `protocol` crate (P04 in the
+The contract is designed by ADR before the `protocol` crate (P04 in the
 [pending decisions](../risks/pending-decisions.md)); the editing protocol (P05) is part of it.
 
 What holds whatever the ADR decides:
