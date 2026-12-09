@@ -10,12 +10,14 @@ LABEL org.opencontainers.image.source="https://github.com/ViktorWalde/Kinein-Vec
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
 # gcc is the linker rustc calls on Linux (`cc`), never a compiler of the IDE (ADR-0001).
+# nodejs22-full-i18n: with the small ICU of nodejs22, Intl.Segmenter crashes node (SIGSEGV),
+# and markdownlint-cli2 crashes on a table row that holds a character outside ASCII.
 # The packages come from the snapshot of the repositories at build time; the digest of the
 # published image pins them.
 # hadolint ignore=DL3041
 RUN dnf -y install --setopt=install_weak_deps=False \
         gcc rustup \
-        git-core nodejs-npm \
+        git-core nodejs-npm nodejs22-full-i18n \
         tar gzip findutils which diffutils \
     && dnf clean all \
     && rm -rf /var/cache/dnf
