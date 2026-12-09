@@ -1,0 +1,71 @@
+# Publishes the toolchain image (container/Containerfile) to GHCR.
+# The CI and the Distrobox `vectis-dev` consume it by the digest this job prints in its summary,
+# never by tag (docs/decisions/ADR-0003-one-toolchain-image.md).
+name: toolchain-image
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - container/**
+      - .github/workflows/toolchain-image.yml
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: toolchain-image
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/${{ github.repository_owner }}/kinein-vectis-toolchain
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build
+        run: |
+          image="${IMAGE,,}"
+          echo "IMAGE=${image}" >> "$GITHUB_ENV"
+          podman build --pull=missing -t "${image}:${GITHUB_SHA}" -f container/Containerfile container
+
+      - name: Smoke test
+        # Every tool is present, the pinned toolchain links a binary with no network, and a
+        # rust-toolchain.toml naming another version fails instead of downloading it.
+        run: |
+          podman run --rm "${IMAGE}:${GITHUB_SHA}" bash -euo pipefail -c '
+            for t in cc rustup rustc cargo cargo-clippy rustfmt git actionlint typos markdownlint-cli2; do
+              command -v "$t" >/dev/null || { echo "missing: $t"; exit 1; }
+            done
+            test "$(rustc -V | cut -d" " -f2)" = 1.100.1
+            cd "$(mktemp -d)"
+            cargo new --vcs none --quiet smoke && cd smoke
+            cargo fmt --all --check
+            cargo clippy --offline --all-targets -- -D warnings
+            cargo build --offline --release
+            ./target/release/smoke
+            printf "[toolchain]\nchannel = \"1.0.0\"\n" > rust-toolchain.toml
+            if cargo -V; then echo "another toolchain was accepted"; exit 1; fi'
+
+      - name: Push
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          echo "${TOKEN}" | podman login ghcr.io -u "${ACTOR}" --password-stdin
+          podman push --digestfile digest "${IMAGE}:${GITHUB_SHA}"
+          podman tag "${IMAGE}:${GITHUB_SHA}" "${IMAGE}:latest"
+          podman push "${IMAGE}:latest"
+          {
+            echo "### Published image"
+            echo
+            echo "\`${IMAGE}@$(cat digest)\`"
+          } >> "$GITHUB_STEP_SUMMARY"

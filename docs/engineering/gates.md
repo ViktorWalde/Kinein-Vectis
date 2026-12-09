@@ -59,10 +59,14 @@ flowchart LR
 
 One workflow on GitHub Actions, which runs the same `cargo` commands a contributor runs, with the
 toolchain of `rust-toolchain.toml` and `--locked`
-([toolchain and build](toolchain-and-build.md)).
+([toolchain and build](toolchain-and-build.md)). Each job runs in the toolchain image, named by
+its digest; a contributor runs the same image in the Distrobox `vectis-dev`
+([ADR-0003](../decisions/ADR-0003-one-toolchain-image.md)). The image itself is built, tested
+and published by the workflow `toolchain-image`.
 
 | Job | Runs | Fails on | Enters with |
 | --- | --- | --- | --- |
+| Documents and workflows | `markdownlint-cli2` with `.markdownlint-cli2.jsonc` (rule 6 of the [documents](../README.md#rules-of-this-tree)); `typos`; `actionlint` | A line past 100 columns or another Markdown finding; a misspelled word; an error in a workflow | The first published digest of the image |
 | Format and lint | `cargo fmt --all --check`; `cargo clippy --workspace --all-targets --locked` | A difference of layout; a warning or a Clippy finding | The first crate |
 | Tests | `cargo test --workspace --locked`, in debug and with `--release` | A failing test; a warning | The first crate |
 | Crate graph | The check of the crate graph | An edge to an equal or higher rank; `sys-process` used by a crate other than `launch` | The second crate |
@@ -82,10 +86,9 @@ The workflow itself is part of the supply chain
 - **No credential stays on the runner:** `actions/checkout` persists the token by default, and
   `persist-credentials: false` opts out ([checkout][checkout]).
 
-A run on a GitHub runner proves the runner, not the
+A run on a GitHub runner proves the toolchain of the image, not the
 [machine of reference](../product/constraints.md#the-machine-of-reference): the performance is
-measured only there, and the container of the CI that reproduces that machine is a job of its own
-when it is written.
+measured only there.
 
 ## The record
 
@@ -98,8 +101,7 @@ the verdict.
 
 ## NOT VERIFIED
 
-- Whether a container that reproduces the machine of reference can run on a GitHub runner, and
-  from which image.
+- The time of pulling the toolchain image on a GitHub runner.
 - The time of each job, measured when the workflow exists.
 
 [gha-secure]: https://docs.github.com/en/actions/reference/security/secure-use

@@ -74,6 +74,7 @@ flowchart TD
 | **Decisions** | |
 | [decisions/ADR-0001-rust-and-slint.md](decisions/ADR-0001-rust-and-slint.md) | Why Rust for the whole IDE, the core first, the Slint frontend with the same look, and the order of the languages |
 | [decisions/ADR-0002-the-core-owns-the-truth.md](decisions/ADR-0002-the-core-owns-the-truth.md) | Why the core owns every fact and the text, and why the reference IDEs are the oracle |
+| [decisions/ADR-0003-one-toolchain-image.md](decisions/ADR-0003-one-toolchain-image.md) | Why the CI and the development box run one toolchain image, and how it is consumed and changed |
 | **Risks** | |
 | [risks/failure-modes.md](risks/failure-modes.md) | Which failure modes an IDE of this kind is known to fall into, and the rule that prevents each one |
 | [risks/pending-decisions.md](risks/pending-decisions.md) | What is still the maintainer's decision, with the recommendation |
@@ -111,7 +112,9 @@ their subject comes up, one section at a time.
    whose title stands on its own. The width is the one rustfmt gives code by default
    ([`max_width`](https://github.com/rust-lang/rustfmt/blob/main/Configurations.md#max_width)). A
    table row, a Mermaid block, a link reference definition and a line that holds only a link too
-   long to fit are exempt. Past 200 lines, the file splits by responsibility (rule 4).
+   long to fit are exempt. Past 200 lines, the file splits by responsibility (rule 4). The width
+   is checked by `markdownlint-cli2` in the CI ([gates](engineering/gates.md#the-ci)); the count
+   of lines is not.
 7. **The first lines name the owner.** The reader decides from them whether the file is needed,
    and then reads only the section needed.
 8. **State, not history.** A file says what holds and where it came from; how it got there belongs

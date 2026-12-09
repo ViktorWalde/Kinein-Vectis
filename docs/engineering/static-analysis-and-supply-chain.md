@@ -69,6 +69,7 @@ commit that adds it:
    API on the date of the commit.
 
 After adoption:
+
 - **The version** is pinned by `Cargo.lock` and named once in `[workspace.dependencies]`.
 - **Only the crates.io registry;** no dependency from a git repository or a path outside the
   workspace (**proposal**, enforced by P19).

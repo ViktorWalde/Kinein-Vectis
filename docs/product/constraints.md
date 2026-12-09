@@ -30,14 +30,18 @@ every measurement.
 
 | Item | Value | Source |
 | --- | --- | --- |
-| Operating system | Pop!_OS 26.04 LTS, x86_64, kernel 7.2.15 | Measured on 2026-11-30 |
-| Processor and memory | 8 cores and 16 threads; 21 GiB | `lscpu`, `/proc/meminfo`, measured on 2026-11-30 |
-| Disk | NVMe | `lsblk`, measured on 2026-11-30 |
-| Rust toolchain | Rust 1.100.1 through rustup 1.29.3, with Clippy 0.1.100 and rustfmt 1.11.0; the latest stable on that day | `rustc -Vv`, `cargo clippy -V`, `rustfmt -V`, `rustup check`, measured on 2026-12-05 |
+| Operating system | CachyOS, x86_64, kernel 7.3.8-1-cachyos | `/etc/os-release`, `uname -r`, measured on 2026-12-09 |
+| Processor and memory | 8 cores and 16 threads; 21 GiB | `lscpu`, `/proc/meminfo`, measured on 2026-12-09 |
+| Disk | NVMe | `lsblk`, measured on 2026-12-09 |
+| Rust toolchain | Rust 1.100.1 through rustup 1.29.3, with Clippy 0.1.100 and rustfmt 1.11.0; the latest stable on that day. The same versions in the toolchain image of the CI ([ADR-0003](../decisions/ADR-0003-one-toolchain-image.md)) | `rustc -Vv`, `cargo clippy -V`, `rustfmt -V`, `rustup check`, measured on 2026-12-09, on the host and in the image |
 
 A measurement from another machine (a CI runner, a contributor's computer) is no proof on this one:
 it keeps its date and its machine, or it is measured again here. An old version, an environment step
 or an exception enters only with a primary source or a measurement.
+
+The measurements that other files took on 2026-12-05 or earlier ran on the same hardware under
+Pop!_OS 26.04 LTS; each keeps that date, and one that depends on the system is NOT VERIFIED under
+CachyOS until it is taken again.
 
 ## Organizational constraints
 
@@ -50,7 +54,8 @@ or an exception enters only with a primary source or a measurement.
 - **The contract between the UI and the core changes only by an approved ADR**
   ([contract](../architecture/contract.md)).
 - **Nothing outside the scope enters**: databases, Grafana, remote work over SSH, notebooks. The
-  only container is the one of the CI that reproduces the machine of reference.
+  only container is the toolchain image of the CI and of the development box
+  ([ADR-0003](../decisions/ADR-0003-one-toolchain-image.md)).
 
 ## Engineering before code
 

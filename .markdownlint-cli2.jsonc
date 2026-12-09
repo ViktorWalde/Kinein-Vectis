@@ -1,0 +1,11 @@
+// markdownlint-cli2 over the documents: the defaults, with the width of rule 6 of docs/README.md.
+{
+  "config": {
+    "default": true,
+    // Rule 6: 100 columns; a table row and a code block are exempt.
+    "MD013": { "line_length": 100, "tables": false, "code_blocks": false },
+    // A code span may end in a space on purpose: the columns of text-and-positions.md count it.
+    "MD038": false
+  },
+  "gitignore": true
+}

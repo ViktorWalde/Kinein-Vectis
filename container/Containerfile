@@ -1,0 +1,56 @@
+# The toolchain image of Kinein Vectis: the same in the CI and in the Distrobox `vectis-dev`.
+# Why, and how it is consumed: docs/decisions/ADR-0003-one-toolchain-image.md.
+# The base is pinned by digest; the published image is consumed by digest.
+FROM registry.fedoraproject.org/fedora:45@sha256:2d871ac436f240861970d3400262a3f6b8d7941f1c4993c64407a55dd9ea3a73
+
+LABEL org.opencontainers.image.source="https://github.com/ViktorWalde/Kinein-Vectis" \
+      org.opencontainers.image.description="Rust toolchain of Kinein Vectis (CI and Distrobox)" \
+      org.opencontainers.image.licenses="NOASSERTION"
+
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+
+# gcc is the linker rustc calls on Linux (`cc`), never a compiler of the IDE (ADR-0001).
+# The packages come from the snapshot of the repositories at build time; the digest of the
+# published image pins them.
+# hadolint ignore=DL3041
+RUN dnf -y install --setopt=install_weak_deps=False \
+        gcc rustup \
+        git-core nodejs-npm \
+        tar gzip findutils which diffutils \
+    && dnf clean all \
+    && rm -rf /var/cache/dnf
+
+# The Rust toolchain of the machine of reference (docs/product/constraints.md).
+# A rust-toolchain.toml that names another version fails instead of downloading it: a new
+# version is a new image. RUSTUP_AUTO_INSTALL=0 holds it for root (the CI); RUSTUP_HOME is
+# also read-only for any other user (Distrobox). CARGO_HOME stays writable for the registry.
+ARG RUST_VERSION=1.100.1
+ENV RUSTUP_HOME=/opt/rustup \
+    CARGO_HOME=/opt/cargo \
+    PATH=/opt/cargo/bin:/usr/local/bin:/usr/bin:/bin
+RUN rustup-init -y --no-modify-path --profile minimal \
+        --default-toolchain "${RUST_VERSION}" -c clippy -c rustfmt \
+    && chmod 1777 "${CARGO_HOME}"
+ENV RUSTUP_AUTO_INSTALL=0
+
+# Linters of the repository missing from Fedora: fixed versions and hashes.
+ARG ACTIONLINT_VERSION=1.7.12
+ARG ACTIONLINT_SHA256=8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+ARG TYPOS_VERSION=1.53.0
+ARG TYPOS_SHA256=e9f7ad767336661a22b4977e929bdb8fef3d3d1ddb630e0cace651058e762681
+ARG MARKDOWNLINT_CLI2_VERSION=0.24.2
+WORKDIR /tmp
+RUN set -eux; \
+    curl -fsSLo actionlint.tgz "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"; \
+    echo "${ACTIONLINT_SHA256}  actionlint.tgz" | sha256sum -c -; \
+    tar -xzf actionlint.tgz -C /usr/local/bin actionlint; \
+    curl -fsSLo typos.tgz "https://github.com/crate-ci/typos/releases/download/v${TYPOS_VERSION}/typos-v${TYPOS_VERSION}-x86_64-unknown-linux-musl.tar.gz"; \
+    echo "${TYPOS_SHA256}  typos.tgz" | sha256sum -c -; \
+    tar -xzf typos.tgz -C /usr/local/bin ./typos; \
+    rm -f actionlint.tgz typos.tgz; \
+    npm install --global --no-fund --no-audit "markdownlint-cli2@${MARKDOWNLINT_CLI2_VERSION}"; \
+    npm cache clean --force
+
+ENV LC_ALL=C.UTF-8
+WORKDIR /
+CMD ["/bin/bash"]

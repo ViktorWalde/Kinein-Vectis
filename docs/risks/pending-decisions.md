@@ -29,7 +29,7 @@ flowchart LR
    after the JSON crate (P10).
 2. `rt` and `protocol`, designed after P04 and P07, with `app` answering only the ping and the
    initialization. The test client of the contract drives the core from the wire to
-   the domain, and the CI and the gates run from this step on.
+   the domain.
 3. `storage`, `sys-io`, `sys-process` and `launch`, after P17, with the hostile project test
    ([processes and trust](../architecture/processes-and-trust.md#the-hostile-project)).
 4. `workspace`, and then the rest of N0, one capability at a time.

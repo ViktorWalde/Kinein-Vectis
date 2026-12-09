@@ -69,6 +69,7 @@ this lint as a measurement tool" ([cognitive_complexity][cognitive]).
 ## Rules only review catches
 
 Types:
+
 - **A value with a meaning in the domain has a type.** "Newtypes provide static distinctions" and
   "arguments convey meaning through types, not bool or Option" ([type safety][api-types]). A
   position carries its unit in its type and never crosses a crate as a bare integer
@@ -78,6 +79,7 @@ Types:
   value is lost (the cast lints of the pedantic group).
 
 Errors:
+
 - **An expected failure is a `Result<T, E>`,** and `E` is an enum whose variants are the causes of
   [failures](../architecture/failures.md#rules-of-every-failure). A crate never returns an error
   whose cause the caller cannot match.
@@ -88,6 +90,7 @@ Errors:
   already is ([std::result][result]).
 
 Ownership, concurrency and resources:
+
 - **One owner per piece of data;** threads exchange messages and live only in `rt`
   ([execution](../architecture/execution.md#invariants)).
 - **No lock is held across a call** to code the holder does not control: a callback, a blocking
@@ -98,6 +101,7 @@ Ownership, concurrency and resources:
 - **Durability never relies on `Drop`** (SD-04, SD-05).
 
 Visibility and text:
+
 - **`pub` is the API in `lib.rs`;** everything else is `pub(crate)` or private
   ([building blocks](../architecture/building-blocks.md#the-directories)).
 - **Every string the interface shows** is marked with `@tr()` from the first view (**proposal**,

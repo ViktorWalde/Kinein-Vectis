@@ -24,7 +24,9 @@ maintainer's approval with the workspace; from then on `rust-toolchain.toml`, `C
 - **The version** is pinned with the first crate. The candidate is the stable toolchain installed
   on the [machine of reference](../product/constraints.md#the-machine-of-reference). A new version
   is a commit of its own, with the whole suite green and the performance measured at the four
-  sizes ([definition of done](definition-of-done.md)).
+  sizes ([definition of done](definition-of-done.md)), and a new
+  [toolchain image](../decisions/ADR-0003-one-toolchain-image.md): the image holds only the
+  version it was built with and refuses to download another.
 - **`rust-version` equals the pinned version.** With resolver `"3"`, Cargo then prefers the
   dependency versions that support it: the resolver changes "the default for
   resolver.incompatible-rust-versions from allow to fallback" ([resolver][resolver]).
