@@ -26,16 +26,17 @@ how it is consumed and changed. The toolchain it pins is in
 
 1. **One OCI image,** defined in `container/Containerfile`, on `fedora:45` pinned by digest. It
    holds rustup and the toolchain of the machine of reference (Rust 1.100.1, the minimal profile,
-   Clippy and rustfmt), `gcc` as the linker rustc calls, and the linters of the repository:
-   actionlint for the workflows, markdownlint-cli2 and typos for the documents. A binary missing
-   from Fedora is downloaded with a fixed version and SHA-256.
+   Clippy, rustfmt, rust-analyzer and rust-src), `gcc` as the linker rustc calls, and the linters
+   of the repository: actionlint for the workflows, markdownlint-cli2 and typos for the
+   documents. A binary missing from Fedora is downloaded with a fixed version and SHA-256.
 2. **The toolchain inside is closed.** A `rust-toolchain.toml` that names another version fails
    instead of downloading it: `RUSTUP_AUTO_INSTALL=0` for root, and a `RUSTUP_HOME` that no other
    user can write. A new version of Rust is a new image.
 3. **The workflow `.github/workflows/toolchain-image.yml` builds, tests and publishes it** to
    GHCR, on a change of `container/`. Only that job gets `packages: write`; the workflow starts
-   from `permissions: {}`. Its smoke test checks every tool, links a binary with no network, and
-   checks that another toolchain is refused.
+   from `permissions: {}`. Its smoke test checks every tool, links a binary with no network,
+   checks that rust-analyzer resolves the standard library, and that another toolchain is
+   refused.
 4. **The image is consumed only by digest**
    (`ghcr.io/viktorwalde/kinein-vectis-toolchain@sha256:…`), by the `container:` of each job of
    the CI and by the Distrobox `vectis-dev`. The tags `latest` and the commit SHA only help to find
@@ -53,6 +54,7 @@ C++ levels belong to the requirements, not to this image.
 | Decision | Reason | Source |
 | --- | --- | --- |
 | 1, 4 | The same rustc, Clippy and rustfmt in the CI and on the machine of reference: inside the image, `rustc -V`, `cargo clippy -V`, `rustfmt -V` and `rustup -V` give 1.100.1, 0.1.100, 1.11.0 and 1.29.3, the versions of [constraints](../product/constraints.md#the-machine-of-reference) | Measured on 2026-12-09 |
+| 1, 5 | rust-analyzer of the version of rustc, which reads the standard library from rust-src: one on the host would read the sysroot of another toolchain | Measured on 2026-12-09: `rust-analyzer --version` gives 1.100.1, and with no network it reports `expected String, found usize` on `let n: String = Vec::<u8>::new().len();` |
 | 1 | rustc needs `cc` to link a binary | Measured on 2026-12-09, above |
 | 1 | Fedora 45, the base of the image of Kinein Fulcrum: one base and one way of working for both projects | The maintainer's decision of 2026-12-09 |
 | 2 | `RUSTUP_AUTO_INSTALL`, "When set to `1`, installs the active toolchain when it is absent. Set this value to `0` to disable automatic installation"; a silent download would change the toolchain without a commit | [rustup environment variables][rustup-env]; measured on 2026-12-09: `toolchain '1.0.0-x86_64-unknown-linux-gnu' is not installed` |
@@ -82,7 +84,7 @@ C++ levels belong to the requirements, not to this image.
 - **The libraries of Slint and the nightly toolchain are not in the image.** Each enters with its
   decision: the adoption of `slint`, and P09
   ([pending decisions](../risks/pending-decisions.md)).
-- **Accepted cost:** an image of 1.26 GB (`podman image ls`, measured on 2026-12-09), and the CI
+- **Accepted cost:** an image of 1.38 GB (`podman image ls`, measured on 2026-12-09), and the CI
   depends on GHCR.
 
 ## NOT VERIFIED

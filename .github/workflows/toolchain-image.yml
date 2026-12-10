@@ -38,12 +38,13 @@ jobs:
           podman build --pull=missing -t "${image}:${GITHUB_SHA}" -f container/Containerfile container
 
       - name: Smoke test
-        # Every tool is present, the pinned toolchain links a binary with no network, a
-        # rust-toolchain.toml naming another version fails instead of downloading it, and
-        # markdownlint-cli2 reads a table with a character outside ASCII.
+        # Every tool is present, the pinned toolchain links a binary with no network,
+        # rust-analyzer reads the standard library from rust-src, a rust-toolchain.toml naming
+        # another version fails instead of downloading it, and markdownlint-cli2 reads a table
+        # with a character outside ASCII.
         run: |
           podman run --rm "${IMAGE}:${GITHUB_SHA}" bash -euo pipefail -c '
-            for t in cc rustup rustc cargo cargo-clippy rustfmt git actionlint typos markdownlint-cli2; do
+            for t in cc rustup rustc cargo cargo-clippy rustfmt rust-analyzer git actionlint typos markdownlint-cli2; do
               command -v "$t" >/dev/null || { echo "missing: $t"; exit 1; }
             done
             test "$(rustc -V | cut -d" " -f2)" = 1.100.1
@@ -53,6 +54,9 @@ jobs:
             cargo clippy --offline --all-targets -- -D warnings
             cargo build --offline --release
             ./target/release/smoke
+            printf "fn main() {\n    let n: String = Vec::<u8>::new().len();\n    drop(n);\n}\n" > src/main.rs
+            ra=$(rust-analyzer diagnostics . 2>&1 || true)
+            grep -q "expected String, found usize" <<<"$ra" || { echo "$ra"; exit 1; }
             printf "[toolchain]\nchannel = \"1.0.0\"\n" > rust-toolchain.toml
             if cargo -V; then echo "another toolchain was accepted"; exit 1; fi
             printf "# T\n\n| a | b |\n| --- | --- |\n| x | y \xe2\x80\xba z |\n" > /tmp/t.md
