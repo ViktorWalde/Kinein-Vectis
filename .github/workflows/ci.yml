@@ -21,7 +21,7 @@ jobs:
     permissions:
       contents: read
     container:
-      image: ghcr.io/viktorwalde/kinein-vectis-toolchain@sha256:16e4121ed2f947384edd633320557ddd2287301865d1f58371f19cc8dfac80c2
+      image: ghcr.io/viktorwalde/kinein-vectis-toolchain@sha256:b707e1f89e9da31409574a999c1aa42b18df8a269a8de03c93bd6e970eabaa8d
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
