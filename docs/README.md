@@ -130,4 +130,5 @@ their subject comes up, one section at a time.
     Mermaid diagram, which GitHub renders with no extra tool; the text explains what the diagram
     cannot.
 
-No tool checks rules 6 to 11 yet; the review does.
+Of rules 6 to 11, a tool checks only the width of rule 6 (`markdownlint-cli2`); the review checks
+the rest.
