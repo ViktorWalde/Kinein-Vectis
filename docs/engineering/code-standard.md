@@ -5,10 +5,13 @@ enforces each rule. The defects the compiler accepts, and the defense of each on
 [silent defects](silent-defects.md); how Clippy and rustfmt run is in
 [static analysis](static-analysis-and-supply-chain.md).
 
-State on 2026-12-05: no crate exists. The lint levels below are a **proposal** that the root
-manifest takes with the first crate, for the maintainer's approval with the workspace. From then on
-the manifest and `clippy.toml` are the truth ([rule 2](../README.md#rules-of-this-tree)), and this
-page keeps only the reason of each choice.
+State on 2026-12-10: no crate exists. `.cargo/config.toml`, `clippy.toml` and `rustfmt.toml` are
+in the repository and are the truth for what they hold ([rule 2](../README.md#rules-of-this-tree)).
+The lint levels below are a **proposal** that the root manifest takes with the first crate, for the
+maintainer's approval with the workspace; from then on the manifest is the truth, and this page
+keeps only the reason of each choice. Measured on 2026-12-10 with Clippy 0.1.100, in a scratch
+workspace with these levels and one member: Clippy knows every lint named, and an `unwrap` outside
+a test, an `#[allow]` and a `println!` each fail `cargo clippy` with status 101.
 
 ## Where each rule lives
 

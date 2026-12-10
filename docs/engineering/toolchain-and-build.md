@@ -4,11 +4,12 @@ Owner: the toolchain pinned in the repository, the Cargo workspace, the build pr
 hardening of the binaries. The lint levels are in the [code standard](code-standard.md); the tools
 that check the code and its dependencies, in [static analysis](static-analysis-and-supply-chain.md).
 
-State on 2026-12-05: the toolchain of the
-[machine of reference](../product/constraints.md#the-machine-of-reference) is installed, and no
-workspace exists. What follows is the **proposal** the first crate writes into the files, for the
-maintainer's approval with the workspace; from then on `rust-toolchain.toml`, `Cargo.toml`,
-`Cargo.lock` and `.cargo/config.toml` are the truth ([rule 2](../README.md#rules-of-this-tree)).
+State on 2026-12-10: `rust-toolchain.toml` and `.cargo/config.toml` are in the repository and are
+the truth for what they hold ([rule 2](../README.md#rules-of-this-tree)). No workspace exists:
+Cargo reads none without a member, and `cargo clippy` there exits with status 101 (measured on
+2026-12-10 with Cargo 1.100.1). So `Cargo.toml` and `Cargo.lock` enter with the first crate, and
+what follows for them, and for the profiles, is the **proposal** they take, for the maintainer's
+approval with the workspace.
 
 ## The toolchain
 
@@ -32,9 +33,11 @@ maintainer's approval with the workspace; from then on `rust-toolchain.toml`, `C
   resolver.incompatible-rust-versions from allow to fallback" ([resolver][resolver]).
 - **The product builds on stable (NFR-QUA-04).** "Feature attributes are only allowed on the
   nightly release channel" ([E0554][e0554]), and "Specifying options with -Z is only available on
-  nightly" ([-Z][rustc-z]). A second toolchain, nightly pinned by date, serves only the checks of
-  P09 and never builds the product
-  ([static analysis](static-analysis-and-supply-chain.md#the-checks-that-need-a-nightly-toolchain)).
+  nightly" ([-Z][rustc-z]). A second toolchain, `nightly-2026-12-09`, serves only the checks
+  that need it and never builds the product (the maintainer's decision of 2026-12-10, P09;
+  [static analysis](static-analysis-and-supply-chain.md#the-checks-that-need-a-nightly-toolchain)).
+  The toolchain image holds it and names it in `VECTIS_NIGHTLY`, so a check runs
+  `cargo +"$VECTIS_NIGHTLY"`; a new date is a new image, as a new stable version is.
 
 ## The workspace
 

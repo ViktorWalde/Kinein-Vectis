@@ -1,0 +1,9 @@
+# Cargo configuration of the repository: a lint warning fails the build (NFR-QUA-01).
+#
+# Documented in: docs/engineering/code-standard.md, section "Where each rule lives"
+#
+# No option that changes the code the compiler emits belongs here: those are the profiles
+# (docs/engineering/toolchain-and-build.md, section "The workspace").
+
+[build]
+warnings = "deny"

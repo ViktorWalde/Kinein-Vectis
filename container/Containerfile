@@ -10,13 +10,15 @@ LABEL org.opencontainers.image.source="https://github.com/ViktorWalde/Kinein-Vec
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
 # gcc is the linker rustc calls on Linux (`cc`), never a compiler of the IDE (ADR-0001).
+# gcc-c++ compiles only the libFuzzer runtime, which the build script of libfuzzer-sys builds
+# for cargo-fuzz.
 # nodejs22-full-i18n: with the small ICU of nodejs22, Intl.Segmenter crashes node (SIGSEGV),
 # and markdownlint-cli2 crashes on a table row that holds a character outside ASCII.
 # The packages come from the snapshot of the repositories at build time; the digest of the
 # published image pins them.
 # hadolint ignore=DL3041
 RUN dnf -y install --setopt=install_weak_deps=False \
-        gcc rustup \
+        gcc gcc-c++ rustup \
         git-core nodejs-npm nodejs22-full-i18n \
         tar gzip findutils which diffutils \
     && dnf clean all \
@@ -35,14 +37,31 @@ ENV RUSTUP_HOME=/opt/rustup \
 RUN rustup-init -y --no-modify-path --profile minimal \
         --default-toolchain "${RUST_VERSION}" -c clippy -c rustfmt -c rust-analyzer -c rust-src \
     && chmod 1777 "${CARGO_HOME}"
+
+# The nightly toolchain of the checks that need it (P09), pinned by date; it never builds the
+# product; a check names it as `cargo +"${VECTIS_NIGHTLY}"`. Miri reads its sysroot from
+# MIRI_SYSROOT, built here, so a run needs no network.
+ENV VECTIS_NIGHTLY=nightly-2026-12-09 \
+    MIRI_SYSROOT=/opt/miri-sysroot
+RUN rustup toolchain install "${VECTIS_NIGHTLY}" --profile minimal -c miri -c rust-src \
+    && cargo "+${VECTIS_NIGHTLY}" miri setup \
+    && rm -rf "${CARGO_HOME}/registry" \
+    && chmod 1777 "${CARGO_HOME}"
 ENV RUSTUP_AUTO_INSTALL=0
 
-# Linters of the repository missing from Fedora: fixed versions and hashes.
+# Linters and test tools missing from Fedora: fixed versions and hashes. cargo-mutants (P16),
+# cargo-deny (P19) and cargo-fuzz (P09, P16) are tools, never linked into the product.
 ARG ACTIONLINT_VERSION=1.7.12
 ARG ACTIONLINT_SHA256=8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
 ARG TYPOS_VERSION=1.53.0
 ARG TYPOS_SHA256=e9f7ad767336661a22b4977e929bdb8fef3d3d1ddb630e0cace651058e762681
 ARG MARKDOWNLINT_CLI2_VERSION=0.24.2
+ARG CARGO_MUTANTS_VERSION=27.1.0
+ARG CARGO_MUTANTS_SHA256=dfe6dc37d0342c891d2829b5a695aa57c2d0edecef7e7d0399a30cc6e206411e
+ARG CARGO_DENY_VERSION=0.22.3
+ARG CARGO_DENY_SHA256=f035cdae94653ba549241b4ef9e442b35649e9f7f5c1ee462381571763a9ff8c
+ARG CARGO_FUZZ_VERSION=0.13.2
+ARG CARGO_FUZZ_SHA256=b5b704018b63e0f151c17a057ac53b5111e1db545d1b9f72fee79f08a545931c
 WORKDIR /tmp
 RUN set -eux; \
     curl -fsSLo actionlint.tgz "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"; \
@@ -51,7 +70,16 @@ RUN set -eux; \
     curl -fsSLo typos.tgz "https://github.com/crate-ci/typos/releases/download/v${TYPOS_VERSION}/typos-v${TYPOS_VERSION}-x86_64-unknown-linux-musl.tar.gz"; \
     echo "${TYPOS_SHA256}  typos.tgz" | sha256sum -c -; \
     tar -xzf typos.tgz -C /usr/local/bin ./typos; \
-    rm -f actionlint.tgz typos.tgz; \
+    curl -fsSLo mutants.tgz "https://github.com/sourcefrog/cargo-mutants/releases/download/v${CARGO_MUTANTS_VERSION}/cargo-mutants-x86_64-unknown-linux-gnu.tar.gz"; \
+    echo "${CARGO_MUTANTS_SHA256}  mutants.tgz" | sha256sum -c -; \
+    tar -xzf mutants.tgz -C /usr/local/bin cargo-mutants; \
+    curl -fsSLo deny.tgz "https://github.com/EmbarkStudios/cargo-deny/releases/download/${CARGO_DENY_VERSION}/cargo-deny-${CARGO_DENY_VERSION}-x86_64-unknown-linux-musl.tar.gz"; \
+    echo "${CARGO_DENY_SHA256}  deny.tgz" | sha256sum -c -; \
+    tar -xzf deny.tgz -C /usr/local/bin --strip-components=1 "cargo-deny-${CARGO_DENY_VERSION}-x86_64-unknown-linux-musl/cargo-deny"; \
+    curl -fsSLo fuzz.tgz "https://github.com/rust-fuzz/cargo-fuzz/releases/download/${CARGO_FUZZ_VERSION}/cargo-fuzz-${CARGO_FUZZ_VERSION}-x86_64-unknown-linux-musl.tar.gz"; \
+    echo "${CARGO_FUZZ_SHA256}  fuzz.tgz" | sha256sum -c -; \
+    tar -xzf fuzz.tgz -C /usr/local/bin cargo-fuzz; \
+    rm -f actionlint.tgz typos.tgz mutants.tgz deny.tgz fuzz.tgz; \
     npm install --global --no-fund --no-audit "markdownlint-cli2@${MARKDOWNLINT_CLI2_VERSION}"; \
     npm cache clean --force
 

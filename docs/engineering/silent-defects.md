@@ -39,7 +39,7 @@ flowchart LR
 
 | ID | Defect | Why the compiler accepts it | Defense | Enforced by |
 | --- | --- | --- | --- | --- |
-| SD-02 | An index or an `unwrap` on a value that came from outside | Indexing and `unwrap` panic at run time; the type does not say where the value came from | Values from the frontend, a file or a tool are checked at the boundary, never in part ([failures](../architecture/failures.md#rules-of-every-failure)) | `unwrap_used`; a fuzz target per input (P09) |
+| SD-02 | An index or an `unwrap` on a value that came from outside | Indexing and `unwrap` panic at run time; the type does not say where the value came from | Values from the frontend, a file or a tool are checked at the boundary, never in part ([failures](../architecture/failures.md#rules-of-every-failure)) | `unwrap_used`; a fuzz target per input |
 | SD-03 | Text sliced off a character boundary | Slicing a `str` "Panics if begin or end does not point to the starting byte offset of a character" ([str][str]); a position from the frontend is a byte column | `str::get`, which returns `None`; positions checked at the boundary ([text and positions](../architecture/text-and-positions.md#between-the-ui-and-the-core)) | `string_slice`; the fuzz target of the contract |
 
 ## Resources and termination
@@ -73,7 +73,7 @@ flowchart LR
 
 | ID | Defect | Why the compiler accepts it | Defense | Enforced by |
 | --- | --- | --- | --- | --- |
-| SD-11 | Undefined behavior in `unsafe` or in C | Inside `unsafe` the programmer upholds the invariants; the C runtime of tree-sitter is not Rust ([threat model](../architecture/threat-model.md)) | No `unsafe` in the project's own crates (NFR-QUA-05), and Miri on a crate an ADR names. The `unsafe` code of the dependencies and the C of tree-sitter remain: read at adoption, reached by a fuzz target per input, run under the sanitizer | `forbid(unsafe_code)`; the [dependency policy](static-analysis-and-supply-chain.md#the-dependency-policy); the nightly job of P09 ([static analysis](static-analysis-and-supply-chain.md#the-checks-that-need-a-nightly-toolchain)) |
+| SD-11 | Undefined behavior in `unsafe` or in C | Inside `unsafe` the programmer upholds the invariants; the C runtime of tree-sitter is not Rust ([threat model](../architecture/threat-model.md)) | No `unsafe` in the project's own crates (NFR-QUA-05), and Miri on a crate an ADR names. The `unsafe` code of the dependencies and the C of tree-sitter remain: read at adoption, reached by a fuzz target per input, run under the sanitizer | `forbid(unsafe_code)`; the [dependency policy](static-analysis-and-supply-chain.md#the-dependency-policy); the nightly job ([static analysis](static-analysis-and-supply-chain.md#the-checks-that-need-a-nightly-toolchain)) |
 
 The quotations were read on 2026-12-05: the Reference and the Nomicon on their `master` sources,
 the standard library on the documentation of std 1.100.1.

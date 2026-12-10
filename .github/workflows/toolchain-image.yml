@@ -40,11 +40,14 @@ jobs:
       - name: Smoke test
         # Every tool is present, the pinned toolchain links a binary with no network,
         # rust-analyzer reads the standard library from rust-src, a rust-toolchain.toml naming
-        # another version fails instead of downloading it, and markdownlint-cli2 reads a table
-        # with a character outside ASCII.
+        # another version fails instead of downloading it, markdownlint-cli2 reads a table with a
+        # character outside ASCII, Miri reports an out-of-bounds read with no network, and a
+        # fuzz target under AddressSanitizer reports a use after free. The musl binary of
+        # cargo-fuzz defaults to its own target, so the target is named.
         run: |
           podman run --rm "${IMAGE}:${GITHUB_SHA}" bash -euo pipefail -c '
-            for t in cc rustup rustc cargo cargo-clippy rustfmt rust-analyzer git actionlint typos markdownlint-cli2; do
+            for t in cc rustup rustc cargo cargo-clippy rustfmt rust-analyzer git actionlint typos markdownlint-cli2 \
+                     c++ cargo-mutants cargo-deny cargo-fuzz; do
               command -v "$t" >/dev/null || { echo "missing: $t"; exit 1; }
             done
             test "$(rustc -V | cut -d" " -f2)" = 1.100.1
@@ -60,7 +63,20 @@ jobs:
             printf "[toolchain]\nchannel = \"1.0.0\"\n" > rust-toolchain.toml
             if cargo -V; then echo "another toolchain was accepted"; exit 1; fi
             printf "# T\n\n| a | b |\n| --- | --- |\n| x | y \xe2\x80\xba z |\n" > /tmp/t.md
-            markdownlint-cli2 /tmp/t.md'
+            markdownlint-cli2 /tmp/t.md
+            cd "$(mktemp -d)"
+            cargo mutants --version
+            cargo deny --version
+            cargo +"${VECTIS_NIGHTLY}" new --vcs none --quiet ub && cd ub
+            printf "fn main() {\n    let a = [0u8; 1];\n    let p = a.as_ptr();\n    // SAFETY: none; Miri must reject this read.\n    let b = unsafe { *p.add(1) };\n    drop(b);\n}\n" > src/main.rs
+            miri=$(cargo +"${VECTIS_NIGHTLY}" miri run --offline 2>&1 || true)
+            grep -q "Undefined Behavior" <<<"$miri" || { echo "$miri"; exit 1; }
+            cd "$(mktemp -d)"
+            cargo +"${VECTIS_NIGHTLY}" new --lib --vcs none --quiet fz && cd fz
+            cargo +"${VECTIS_NIGHTLY}" fuzz init
+            printf "#![no_main]\nlibfuzzer_sys::fuzz_target!(|data: &[u8]| {\n    if data.is_empty() {\n        return;\n    }\n    let v = data.to_vec();\n    let p = v.as_ptr();\n    drop(v);\n    // SAFETY: none; AddressSanitizer must reject this read.\n    std::hint::black_box(unsafe { *p });\n});\n" > fuzz/fuzz_targets/fuzz_target_1.rs
+            asan=$(cargo +"${VECTIS_NIGHTLY}" fuzz run --target x86_64-unknown-linux-gnu fuzz_target_1 -- -runs=1000 2>&1 || true)
+            grep -q "AddressSanitizer: heap-use-after-free" <<<"$asan" || { echo "$asan"; exit 1; }'
 
       - name: Push
         env:

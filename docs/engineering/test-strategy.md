@@ -40,8 +40,8 @@ State on 2026-12-05: no test exists. Each layer below is born with the first cod
 | --- | --- | --- | --- |
 | Unit | The rules and algorithms of a crate, with the test doubles of its ports: no loop, no process | The `#[cfg(test)]` module of the crate | The test harness of `cargo test` |
 | Integration | The public API of a crate | `crates/<crate>/tests/` | Same |
-| Property | An invariant over random input: the two copies of a document stay equal (FR-ED-01); a position survives a round trip of units | Unit or integration | `proptest` (P16) |
-| Ordering and concurrency | Forced interleavings: an old generation discarded (E6), a cancellation, one resource in series | Unit, with the manual loop | `loom` only if P07 shares state (P16) |
+| Property | An invariant over random input: the two copies of a document stay equal (FR-ED-01); a position survives a round trip of units | Unit or integration | `proptest`, a dev-dependency adopted with the first property test (the maintainer's decision of 2026-12-10) |
+| Ordering and concurrency | Forced interleavings: an old generation discarded (E6), a cancellation, one resource in series | Unit, with the manual loop | `loom` only if P07 shares state |
 | Contract | Both sides against the single source; a change on one side only fails (NFR-CON-01) | The contract crate and the test client | [Contract](../architecture/contract.md) |
 | Acceptance | Each requirement against its reference IDE | The layer that fits the case | [Below](#acceptance-against-the-reference-ide) |
 | Complexity | No path grows faster than its input (NFR-PERF-01) | One test per path | [Below](#complexity) |
@@ -50,7 +50,7 @@ State on 2026-12-05: no test exists. Each layer below is born with the first cod
 | Crash | `kill -9` on each process, with the loss measured (NFR-DUR-01) and no orphan left | The binaries as children | |
 | Hostile project | Zero marks of a hostile workspace without trust (NFR-SEC-01) | Integration, through the launcher | [Hostile project](../architecture/processes-and-trust.md#the-hostile-project) |
 | Fuzz, Miri, sanitizer | Undefined behavior and crashes on external input | The nightly job | [Static analysis](static-analysis-and-supply-chain.md#the-checks-that-need-a-nightly-toolchain) |
-| Mutation | Code that no test fails on | The whole workspace | `cargo-mutants` (P16) |
+| Mutation | Code that no test fails on | The whole workspace | `cargo mutants --workspace`, in the toolchain image (the maintainer's decision of 2026-12-10) |
 | Build | The hardening of the binary that was built | The release binary | [Toolchain and build](toolchain-and-build.md#the-hardening) |
 
 ## Acceptance against the reference IDE

@@ -23,7 +23,7 @@ in [constraints](../product/constraints.md#engineering-before-code).
 9. **A commit with the sign-off of the DCO** (`git commit -s`, [DCO.txt](../../DCO.txt)), whose
    message states what was measured and what was not verified.
 
-The checks of the nightly job (P09) and of the gates of the project run in the CI
+The checks of the nightly job and of the gates of the project run in the CI
 ([gates](gates.md)); a change that one of them fails is not done.
 
 ## Every milestone
@@ -41,18 +41,18 @@ empty ([building blocks](../architecture/building-blocks.md#the-crates)).
 
 ```mermaid
 flowchart LR
-    M1["1. the workspace<br/>and base"] --> M2["2. sys-fs, codec<br/>after P09, P10, P16,<br/>P17, P19"]
+    M1["1. the workspace<br/>and base"] --> M2["2. sys-fs, codec<br/>after P10, P17"]
     M2 --> M3["3. rt, protocol, app<br/>after P04, P07"]
     M3 --> M4["4. storage, sys-io,<br/>sys-process, launch"]
     M4 --> M5["5. workspace,<br/>then the rest of N0"]
 ```
 
 1. The Cargo workspace and `base`, which uses only `std`, so it waits for no decision.
-2. `sys-fs` and `codec`. `codec` needs its JSON crate (P10), and with it the check of the
-   dependency graph (P19); it is the first parser of external input, so the nightly job enters
-   with it (P09, with `cargo-fuzz` of P16). `sys-fs` opens with `O_NOFOLLOW`, a flag that comes
-   with P17 ([persistence](../architecture/persistence.md#writing-rules)). The check of the
-   crate graph enters with the second crate ([gates](gates.md#the-ci)).
+2. `sys-fs` and `codec`. `codec` needs its JSON crate (P10); it is the first parser of external
+   input, so the nightly job enters with it, with its first fuzz target. `sys-fs` opens with
+   `O_NOFOLLOW`, a flag that comes with P17
+   ([persistence](../architecture/persistence.md#writing-rules)). The check of the crate graph
+   enters with the second crate ([gates](gates.md#the-ci)).
 3. `rt` and `protocol`, designed after P04 and P07, with `app` answering only the ping and the
    initialization. The test client of the contract drives the core from the wire to the domain.
 4. `storage`, `sys-io`, `sys-process` and `launch`, with the hostile project test
@@ -80,6 +80,6 @@ five conditions of [constraints](../product/constraints.md#engineering-before-co
 | M1-10 | `RequestId`, `Generation` and `JobId` are distinct types, and a `Generation` only grows | Doctests marked `compile_fail`; a unit test on the successor | Mutant: a successor that does not grow fails |
 
 Not in milestone 1, each with the step that brings it: the property test of the round trip of
-units (P16, step 2); the check of the crate graph (step 2); `CanonicalPath`, written in `base`
+units (step 2); the check of the crate graph (step 2); `CanonicalPath`, written in `base`
 when `sys-fs` first needs it (step 2); the measurement at the four sizes, since no path of `base`
 depends on the size of a file.

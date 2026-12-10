@@ -8,7 +8,7 @@ how it is consumed and changed. The toolchain it pins is in
 - **Status:** accepted.
 - **Decided by the maintainer:** 2026-12-09 (one Fedora 45 image for the CI of Kinein Vectis and of
   Kinein Fulcrum, and a Distrobox made from the same image for local work; the linters of the
-  documents enter with it).
+  documents enter with it); extended on 2026-12-10 with the tools of P09, P16 and P19.
 
 ## Context
 
@@ -28,15 +28,18 @@ how it is consumed and changed. The toolchain it pins is in
    holds rustup and the toolchain of the machine of reference (Rust 1.100.1, the minimal profile,
    Clippy, rustfmt, rust-analyzer and rust-src), `gcc` as the linker rustc calls, and the linters
    of the repository: actionlint for the workflows, markdownlint-cli2 and typos for the
-   documents. A binary missing from Fedora is downloaded with a fixed version and SHA-256.
+   documents. It also holds the test tools cargo-mutants, cargo-deny and cargo-fuzz, and
+   `nightly-2026-12-09` with Miri and rust-src, named by `VECTIS_NIGHTLY`, with the sysroot of
+   Miri built in `MIRI_SYSROOT`. A binary missing from Fedora is downloaded with a fixed version
+   and SHA-256.
 2. **The toolchain inside is closed.** A `rust-toolchain.toml` that names another version fails
    instead of downloading it: `RUSTUP_AUTO_INSTALL=0` for root, and a `RUSTUP_HOME` that no other
    user can write. A new version of Rust is a new image.
 3. **The workflow `.github/workflows/toolchain-image.yml` builds, tests and publishes it** to
    GHCR, on a change of `container/`. Only that job gets `packages: write`; the workflow starts
    from `permissions: {}`. Its smoke test checks every tool, links a binary with no network,
-   checks that rust-analyzer resolves the standard library, and that another toolchain is
-   refused.
+   checks that rust-analyzer resolves the standard library, that another toolchain is refused,
+   and that Miri and AddressSanitizer each report a defect planted for them.
 4. **The image is consumed only by digest**
    (`ghcr.io/viktorwalde/kinein-vectis-toolchain@sha256:…`), by the `container:` of each job of
    the CI and by the Distrobox `vectis-dev`. The tags `latest` and the commit SHA only help to find
@@ -45,7 +48,8 @@ how it is consumed and changed. The toolchain it pins is in
    shared, so the paths of the sources and of `target/` are the same inside and outside the box,
    and the editor on the host runs `cargo` and rust-analyzer through it.
 
-`gcc` in the image is the linker only. It compiles no code of the IDE, so item 5 of
+`gcc` in the image is the linker, and `gcc-c++` compiles only the libFuzzer runtime that the build
+script of `libfuzzer-sys` builds for cargo-fuzz. Neither compiles code of the IDE, so item 5 of
 [ADR-0001](ADR-0001-rust-and-slint.md) holds: CMake, clangd, GCC and Clang as tools of the C and
 C++ levels belong to the requirements, not to this image.
 
@@ -56,6 +60,7 @@ C++ levels belong to the requirements, not to this image.
 | 1, 4 | The same rustc, Clippy and rustfmt in the CI and on the machine of reference: inside the image, `rustc -V`, `cargo clippy -V`, `rustfmt -V` and `rustup -V` give 1.100.1, 0.1.100, 1.11.0 and 1.29.3, the versions of [constraints](../product/constraints.md#the-machine-of-reference) | Measured on 2026-12-09 |
 | 1, 5 | rust-analyzer of the version of rustc, which reads the standard library from rust-src: one on the host would read the sysroot of another toolchain | Measured on 2026-12-09: `rust-analyzer --version` gives 1.100.1, and with no network it reports `expected String, found usize` on `let n: String = Vec::<u8>::new().len();` |
 | 1 | rustc needs `cc` to link a binary | Measured on 2026-12-09, above |
+| 1 | The tools of P09, P16 and P19 in the image: a check runs the same tool in the CI and in the box, and Miri downloads nothing at run time | The maintainer's decision of 2026-12-10; measured on 2026-12-10: in the image, `cargo +"$VECTIS_NIGHTLY" miri run --offline` reports "Undefined Behavior" on an out-of-bounds read, and `cargo fuzz run` reports "AddressSanitizer: heap-use-after-free" on a use after free |
 | 1 | Fedora 45, the base of the image of Kinein Fulcrum: one base and one way of working for both projects | The maintainer's decision of 2026-12-09 |
 | 2 | `RUSTUP_AUTO_INSTALL`, "When set to `1`, installs the active toolchain when it is absent. Set this value to `0` to disable automatic installation"; a silent download would change the toolchain without a commit | [rustup environment variables][rustup-env]; measured on 2026-12-09: `toolchain '1.0.0-x86_64-unknown-linux-gnu' is not installed` |
 | 3 | The workflow is part of the supply chain: each action pinned by its full SHA, the token read-only by default | [Threat model](../architecture/threat-model.md#the-build-and-the-shipped-binary); [gates](../engineering/gates.md#the-ci) |
@@ -81,9 +86,7 @@ C++ levels belong to the requirements, not to this image.
 - **The performance is still measured only on the host** of the machine of reference, in the
   release build ([test strategy](../engineering/test-strategy.md#performance)): the image pins the
   toolchain, not the machine.
-- **The libraries of Slint and the nightly toolchain are not in the image.** Each enters with its
-  decision: the adoption of `slint`, and P09
-  ([pending decisions](../risks/pending-decisions.md)).
+- **The libraries of Slint are not in the image.** They enter with the adoption of `slint`.
 - **Accepted cost:** an image of 1.44 GB (`podman image ls` of the published digest, measured on
   2026-12-09), and the CI depends on GHCR.
 

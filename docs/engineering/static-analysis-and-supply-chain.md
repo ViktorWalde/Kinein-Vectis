@@ -5,9 +5,11 @@ project takes from outside, and the checks that need a nightly toolchain. The li
 the [code standard](code-standard.md); the toolchain and the lock file, in
 [toolchain and build](toolchain-and-build.md).
 
-State on 2026-12-05: no crate and no dependency exist. What follows is a **proposal** for the
-maintainer's approval: each part enters with the first crate, or with the trigger it names. The
-policy of adoption holds from now.
+State on 2026-12-10: no crate and no dependency exist. `clippy.toml`, `rustfmt.toml` and
+`deny.toml` are in the repository and are the truth for what they hold, and the tools of the checks
+are in the [toolchain image](../decisions/ADR-0003-one-toolchain-image.md). Each check enters the
+CI with the trigger it names ([gates](gates.md#the-ci)); each list of `disallowed_methods` is a
+**proposal** for the maintainer's approval. The policy of adoption holds.
 
 ## Clippy
 
@@ -72,13 +74,14 @@ After adoption:
 
 - **The version** is pinned by `Cargo.lock` and named once in `[workspace.dependencies]`.
 - **Only the crates.io registry;** no dependency from a git repository or a path outside the
-  workspace (**proposal**, enforced by P19).
+  workspace (the `[sources]` table of `deny.toml`).
 - **An update is a commit of its own,** with the diff of `Cargo.lock` read and the suite green.
 
 ## The inventory
 
-What the project takes from outside, once adopted or decided. The versions and licenses were read
-in the crates.io API on 2026-12-05.
+What the project takes from outside, once adopted or decided. The versions and licenses of the
+crates were read in the crates.io API on 2026-12-05; the tools of the image are downloaded with a
+fixed version and SHA-256 (`container/Containerfile`).
 
 | Component | Version read | License | Use | State |
 | --- | --- | --- | --- | --- |
@@ -86,17 +89,25 @@ in the crates.io API on 2026-12-05.
 | `tree-sitter` | 0.27.2 | MIT | Highlighting in the core | Named by FR-ED-03; adopted with the `editor` crate |
 | `tree-sitter-rust` | 0.24.2 | MIT | The Rust grammar | Same |
 | Noto Sans, weights 400, 600 and 700 | Fixed when the files enter | `OFL-1.1` | The font of the interface, embedded | The maintainer's decision of 2026-12-05 ([type](../frontend/visual-language.md#type)) |
+| `proptest` | 1.12.0 | `MIT OR Apache-2.0` | The property tests | The maintainer's decision of 2026-12-10 (P16); a dev-dependency, adopted by [the policy](#the-dependency-policy) with the first property test |
+| `loom` | 0.7.3 | MIT | Forced interleavings of threads | Only if P07 shares state between threads (P16) |
+| `cargo-mutants` | 27.1.0 | MIT | Code no test fails on | A tool in the toolchain image, the maintainer's decision of 2026-12-10 (P16) |
+| `cargo-deny` | 0.22.3 | `MIT OR Apache-2.0` | [The check of the dependency graph](#the-check-of-the-dependency-graph) | A tool in the toolchain image, the maintainer's decision of 2026-12-10 (P19) |
+| `cargo-fuzz` | 0.13.2 | `MIT OR Apache-2.0` | Fuzzing | A tool in the toolchain image, the maintainer's decision of 2026-12-10 (P09, P16) |
+| The nightly toolchain, with Miri and rust-src | `nightly-2026-12-09` | `MIT OR Apache-2.0` | [The checks that need it](#the-checks-that-need-a-nightly-toolchain) | In the toolchain image, the maintainer's decision of 2026-12-10 (P09) |
 
 Pending, each with its recommendation in the [pending decisions](../risks/pending-decisions.md):
-the JSON crate (P10), the LSP client (P11), the system calls `std` lacks (P17), the test tools
-(P16) and the check of the dependency graph (P19). rust-analyzer and Cargo are tools the IDE runs
-for the person, not dependencies: they belong to
+the JSON crate (P10), the LSP client (P11) and the system calls `std` lacks (P17). rust-analyzer
+and Cargo are tools the IDE runs for the person, not dependencies: they belong to
 [processes and trust](../architecture/processes-and-trust.md).
 
 ## The check of the dependency graph
 
-Each check runs in the CI on `Cargo.lock` from the first dependency, which P10 names (P19, with the
-recommendation `cargo-deny`):
+`cargo deny check` runs the four checks in the CI on `Cargo.lock`, configured by `deny.toml` at the
+root (the maintainer's decision of 2026-12-10, P19). Its job enters with the first crate: Cargo
+reads no workspace without a member, and `cargo clippy` there exits with status 101 (measured on
+2026-12-10 with Cargo 1.100.1). The allowed list of licenses starts empty; a license enters it with
+the adoption of the dependency that needs it (check 2 of [the policy](#the-dependency-policy)):
 
 | Check | What it rejects |
 | --- | --- |
@@ -110,15 +121,16 @@ configuration of the check.
 
 ## The checks that need a nightly toolchain
 
-They run in a CI job of their own on a nightly toolchain pinned by date, and never build the
-product (P09, NFR-QUA-04). The job enters with the first `unsafe` block or the first parser of
-external input, whichever comes first.
+They run in a CI job of their own on `$VECTIS_NIGHTLY`, the nightly toolchain of the image
+([toolchain and build](toolchain-and-build.md#the-toolchain)), and never build the product (the
+maintainer's decision of 2026-12-10, P09; NFR-QUA-04). The job enters with the first `unsafe`
+block or the first parser of external input, whichever comes first.
 
 | Check | What it finds | Where it runs |
 | --- | --- | --- |
-| Miri | "an Undefined Behavior detection tool for Rust", which can "detect unsafe code that fails to uphold its safety requirements" ([Miri][miri]) | The tests of each crate with `unsafe` (P08, P17). It cannot follow C code: the program "has no access to most platform-specific APIs or FFI" |
+| Miri | "an Undefined Behavior detection tool for Rust", which can "detect unsafe code that fails to uphold its safety requirements" ([Miri][miri]) | The tests of each crate with `unsafe` (P08, P17), with the sysroot built in the image (`MIRI_SYSROOT`), so a run needs no network. It cannot follow C code: the program "has no access to most platform-specific APIs or FFI" |
 | AddressSanitizer | Memory errors at run time, `-Zsanitizer=address`, supported on `x86_64-unknown-linux-gnu` ([sanitizer][sanitizer]) | The fuzz targets, including the one over tree-sitter, whose C runtime Miri cannot run |
-| Fuzzing | Crashes and broken invariants on input the fuzzer mutates, with `cargo-fuzz` (P16) | One target per parser of external input ([threat model](../architecture/threat-model.md#the-workspace-and-the-core)): the messages of the contract, the content of a file, the output of each tool, the use of tree-sitter. The corpus is versioned; the CI runs a short round |
+| Fuzzing | Crashes and broken invariants on input the fuzzer mutates, with `cargo-fuzz`. It runs with `--target x86_64-unknown-linux-gnu`: its musl binary defaults to its own target, where the sanitizer fails with "sanitizer is incompatible with statically linked libc" (measured on 2026-12-10) | One target per parser of external input ([threat model](../architecture/threat-model.md#the-workspace-and-the-core)): the messages of the contract, the content of a file, the output of each tool, the use of tree-sitter. The corpus is versioned; the CI runs a short round |
 
 ## NOT VERIFIED
 

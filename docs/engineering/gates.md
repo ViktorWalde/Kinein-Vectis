@@ -5,8 +5,8 @@ and the record of each gate's measurement. What each tool checks is in
 [static analysis](static-analysis-and-supply-chain.md); what each test proves, in the
 [test strategy](test-strategy.md).
 
-State on 2026-12-05: no gate and no CI exist. The CI below is a **proposal** for the maintainer's
-approval; each job enters with the trigger it names, not before.
+State on 2026-12-10: the CI runs the job Documents and workflows, and no gate of the project
+exists. Each other job of the CI below enters with the trigger it names, not before.
 
 ## The order
 
@@ -20,7 +20,7 @@ flowchart LR
 ```
 
 1. **The tools,** which are deterministic: rustfmt, rustc and Clippy with warnings denied, the
-   tests of every layer, and the check of the dependency graph (P19).
+   tests of every layer, and the check of the dependency graph (`cargo deny check`).
 2. **The gates of the project,** each one only with its effectiveness measured by the method below
    and recorded in [the record](#the-record): the check of the crate graph
    ([building blocks](../architecture/building-blocks.md#what-enforces-each-rule)) and each list of
@@ -70,8 +70,8 @@ and published by the workflow `toolchain-image`.
 | Format and lint | `cargo fmt --all --check`; `cargo clippy --workspace --all-targets --locked` | A difference of layout; a warning or a Clippy finding | The first crate |
 | Tests | `cargo test --workspace --locked`, in debug and with `--release` | A failing test; a warning | The first crate |
 | Crate graph | The check of the crate graph | An edge to an equal or higher rank; `sys-process` used by a crate other than `launch` | The second crate |
-| Dependency graph | The check of P19 | A refused license, advisory, crate or source | The first dependency (P10) |
-| Nightly | Miri, the sanitizer and a short fuzzing round (P09) | Undefined behavior; a crash | The first `unsafe` block or the first parser of external input |
+| Dependency graph | `cargo deny check`, with `deny.toml` ([static analysis](static-analysis-and-supply-chain.md#the-check-of-the-dependency-graph)) | A refused license, advisory, crate or source | The first crate |
+| Nightly | On `$VECTIS_NIGHTLY`: `cargo miri test` and a short round of `cargo fuzz run` under AddressSanitizer ([static analysis](static-analysis-and-supply-chain.md#the-checks-that-need-a-nightly-toolchain)) | Undefined behavior; a crash | The first `unsafe` block or the first parser of external input |
 | Sign-off | Each commit of a pull request carries `Signed-off-by` ([DCO.txt](../../DCO.txt)) | A commit without it | The first pull request of another author |
 
 The workflow itself is part of the supply chain

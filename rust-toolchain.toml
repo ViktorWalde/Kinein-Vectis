@@ -1,0 +1,8 @@
+# The stable toolchain that builds the product; the toolchain image holds only this version.
+#
+# Documented in: docs/engineering/toolchain-and-build.md, section "The toolchain"
+
+[toolchain]
+channel = "1.100.1"
+profile = "minimal"
+components = ["clippy", "rustfmt"]

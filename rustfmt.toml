@@ -1,0 +1,8 @@
+# The layout of the code: the edition and the style edition, every other option at its default.
+#
+# Documented in: docs/engineering/static-analysis-and-supply-chain.md, section "rustfmt"
+#
+# rustfmt run directly, outside cargo fmt, reads the edition only from this file.
+
+edition = "2024"
+style_edition = "2024"
