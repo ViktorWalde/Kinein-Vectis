@@ -60,7 +60,8 @@ CachyOS until it is taken again.
 ## Engineering before code
 
 Code without planning is technical debt. Code of the IDE enters only after the maintainer closes
-five conditions; on 2026-12-05 all five are open and the repository has no Rust code.
+five conditions; the maintainer closed all five on 2026-12-10, so code enters by the milestones of
+the [definition of done](../engineering/definition-of-done.md#the-order-of-the-milestones).
 
 ```mermaid
 flowchart TD
