@@ -13,28 +13,7 @@ API on that day; every quotation was read on that day from the source it links.
 | --- | --- | --- | --- |
 | P01 | The license of the algorithms library, the code of the differentiator (tool setup, embedded work, the semantic analysis): `AGPL-3.0-only` like the rest, or LGPL-3.0, MPL-2.0 or Apache-2.0 | None: it is the maintainer's choice. What bears on it: the DCO certifies the right to submit a contribution and transfers no copyright ([DCO.txt](../../DCO.txt)), so a later change of license over code of other authors needs their consent; today every commit is the maintainer's (`git log`, 2026-12-05). Deciding before the first contribution of another author keeps the choice free. This is a reading of the texts, not legal advice | A new ADR |
 | P02 | The value of NFR-PERF-01: the largest growth of time from 20,000 to 40,000 lines | 2.5 times: twice the input is linear, and the rest is a margin for the variation of the machine. **Hypothesis** until that variation is measured on the machine of reference | [Quality requirements](../requirements/quality.md#editing-and-performance) |
-| P03 | The order of the first milestones and the done criterion of each | The order of the base below, with the done criterion of each step written before its code | [Definition of done](../engineering/definition-of-done.md) |
 | P15 | The language of the interface text, and its translation | English only, with every visible string marked with `@tr()` from the first view, so a translation later changes no view: Slint marks a translatable string with `@tr()` and loads translations with gettext or bundles them in the executable ([translations][slint-tr]; the documentation of the next, unreleased version) | [Vision and scope](../product/vision-and-scope.md#scope); [code standard](../engineering/code-standard.md) |
-
-### The order of the base (P03)
-
-```mermaid
-flowchart LR
-    S1["1. base, sys-fs, codec<br/>after P10"] --> S2["2. rt, protocol, app<br/>ping and initialization<br/>after P04 and P07"]
-    S2 --> S3["3. storage, sys-io,<br/>sys-process, launch<br/>after P17"]
-    S3 --> S4["4. workspace,<br/>then the rest of N0"]
-```
-
-1. `base`, `sys-fs` and `codec` ([building blocks](../architecture/building-blocks.md#the-crates)),
-   after the JSON crate (P10).
-2. `rt` and `protocol`, designed after P04 and P07, with `app` answering only the ping and the
-   initialization. The test client of the contract drives the core from the wire to
-   the domain.
-3. `storage`, `sys-io`, `sys-process` and `launch`, after P17, with the hostile project test
-   ([processes and trust](../architecture/processes-and-trust.md#the-hostile-project)).
-4. `workspace`, and then the rest of N0, one capability at a time.
-
-Each crate is born with its first code, never empty.
 
 ## The contract and the editor
 

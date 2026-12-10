@@ -33,8 +33,53 @@ The checks of the nightly job (P09) and of the gates of the project run in the C
 - **The milestone closes** with the measurement of each criterion, or with an explicit NOT PROVEN.
 - **A defect of data loss or of security** found on the way comes before the rest of the milestone.
 
+## The order of the milestones
+
+The maintainer's decision of 2026-12-10. Each step waits for the decisions it names
+([pending decisions](../risks/pending-decisions.md)); a crate is born with its first code, never
+empty ([building blocks](../architecture/building-blocks.md#the-crates)).
+
+```mermaid
+flowchart LR
+    M1["1. the workspace<br/>and base"] --> M2["2. sys-fs, codec<br/>after P09, P10, P16,<br/>P17, P19"]
+    M2 --> M3["3. rt, protocol, app<br/>after P04, P07"]
+    M3 --> M4["4. storage, sys-io,<br/>sys-process, launch"]
+    M4 --> M5["5. workspace,<br/>then the rest of N0"]
+```
+
+1. The Cargo workspace and `base`, which uses only `std`, so it waits for no decision.
+2. `sys-fs` and `codec`. `codec` needs its JSON crate (P10), and with it the check of the
+   dependency graph (P19); it is the first parser of external input, so the nightly job enters
+   with it (P09, with `cargo-fuzz` of P16). `sys-fs` opens with `O_NOFOLLOW`, a flag that comes
+   with P17 ([persistence](../architecture/persistence.md#writing-rules)). The check of the
+   crate graph enters with the second crate ([gates](gates.md#the-ci)).
+3. `rt` and `protocol`, designed after P04 and P07, with `app` answering only the ping and the
+   initialization. The test client of the contract drives the core from the wire to the domain.
+4. `storage`, `sys-io`, `sys-process` and `launch`, with the hostile project test
+   ([processes and trust](../architecture/processes-and-trust.md#the-hostile-project)).
+5. `workspace`, and then the rest of N0, one capability at a time.
+
 ## The criteria of each milestone
 
-The milestones follow the order of the base proposed in P03
-([pending decisions](../risks/pending-decisions.md#the-order-of-the-base-p03)). The criteria of each
-step are written here, before its code, when the maintainer approves that order.
+The criteria of a step are written here before its code. Code of the IDE enters only after the
+five conditions of [constraints](../product/constraints.md#engineering-before-code).
+
+### Milestone 1: the workspace and base
+
+| # | Criterion | Method | Test that enforces it |
+| --- | --- | --- | --- |
+| M1-1 | `rust-toolchain.toml` pins `channel = "1.100.1"`, the version of the toolchain image ([ADR-0003](../decisions/ADR-0003-one-toolchain-image.md)), with `profile = "minimal"` and `components = ["clippy", "rustfmt"]` ([toolchain and build](toolchain-and-build.md#the-toolchain)) | `rustc --version` in the image prints the pinned version | Mutant: another channel fails the CI, since the image installs no toolchain (`RUSTUP_AUTO_INSTALL=0`) |
+| M1-2 | The lint levels live in `[workspace.lints]`, `base` inherits them, `unsafe_code` is forbidden, and `.cargo/config.toml` sets `build.warnings = "deny"` ([code standard](code-standard.md#lint-levels)) | `cargo clippy --workspace --all-targets --locked` gives zero findings | Mutants: an `unsafe` block, and a member without `[lints] workspace = true`, each fail it with exit status 101 (both measured on 2026-12-10 with Cargo 1.100.1) |
+| M1-3 | The jobs "Format and lint" and "Tests" of the [CI](gates.md#the-ci) run on every push, the tests in debug and with `--release` | The run of the CI on the commit of the milestone | A failing test pushed on a branch fails the job |
+| M1-4 | `base` has no dependency but `std` | `cargo metadata --format-version 1` lists no dependency of `kinein-base` | The same output, read by the check of the crate graph when it enters (step 2) |
+| M1-5 | The units are distinct types: `LineIndex`, `ByteOffset`, `ByteColumn`, `Utf16Column`, `ScalarColumn`; a column of one unit never passes as another, nor as a bare integer ([text and positions](../architecture/text-and-positions.md#inside-the-core)) | Doctests marked `compile_fail` | Each doctest compiles once its mistake is removed, so it fails for the mistake alone |
+| M1-6 | The conversion of a column between bytes, UTF-16 and scalars runs on one line, takes that line and never the whole text, and gives the columns of the four prefixes of the [measured table](../architecture/text-and-positions.md#the-unit-of-each-component) in both directions | Unit tests on the four prefixes | Mutant: counting bytes as UTF-16 fails the test of `/*😀*/` |
+| M1-7 | A column inside a character or past the end of the line is a named error, never a panic and never a rounded column | Unit tests at each boundary of the four prefixes | Mutant: a rounding to the next character fails |
+| M1-8 | `DeadlineExceeded` and `RequestCancelled` are distinct causes, and neither is "stale" (E7, FM-19) | Unit test on the error type | Mutant: mapping one onto the other fails |
+| M1-9 | A `Deadline` over the `Clock` port expires exactly at its instant, with the `FakeClock`, and no test sleeps (E10) | Unit tests one tick before and at the instant | Mutant: `>` for `>=` fails the test at the instant |
+| M1-10 | `RequestId`, `Generation` and `JobId` are distinct types, and a `Generation` only grows | Doctests marked `compile_fail`; a unit test on the successor | Mutant: a successor that does not grow fails |
+
+Not in milestone 1, each with the step that brings it: the property test of the round trip of
+units (P16, step 2); the check of the crate graph (step 2); `CanonicalPath`, written in `base`
+when `sys-fs` first needs it (step 2); the measurement at the four sizes, since no path of `base`
+depends on the size of a file.
