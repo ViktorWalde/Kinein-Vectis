@@ -1,0 +1,37 @@
+# The CI of Kinein Vectis: each job runs in the toolchain image, named by its digest
+# (docs/decisions/ADR-0003-one-toolchain-image.md). The jobs and when each one enters are in
+# docs/engineering/gates.md.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  documents-and-workflows:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    container:
+      image: ghcr.io/viktorwalde/kinein-vectis-toolchain@sha256:1220ed5a48dfc21367b56e7171ec98ded27e07fdc5d2cdee689765a046dc1abe
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Markdown
+        run: markdownlint-cli2 "**/*.md"
+
+      - name: Spelling
+        run: typos
+
+      - name: Workflows
+        run: actionlint
