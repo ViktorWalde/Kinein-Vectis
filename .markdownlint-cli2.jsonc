@@ -1,4 +1,6 @@
-// markdownlint-cli2 over the documents: the defaults, with the width of rule 6 of docs/README.md.
+// markdownlint-cli2 over the documents: the defaults, with the width of rule 6.
+//
+// Documented in: docs/README.md, section "Rules of this tree"
 {
   "config": {
     "default": true,

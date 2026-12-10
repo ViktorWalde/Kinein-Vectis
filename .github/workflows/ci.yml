@@ -1,6 +1,8 @@
-# The CI of Kinein Vectis: each job runs in the toolchain image, named by its digest
-# (docs/decisions/ADR-0003-one-toolchain-image.md). The jobs and when each one enters are in
-# docs/engineering/gates.md.
+# The CI of Kinein Vectis: each job runs in the toolchain image, named by its digest.
+#
+# Documented in: docs/engineering/gates.md, section "The CI"
+#
+# Why one image, and how it is consumed: docs/decisions/ADR-0003-one-toolchain-image.md.
 name: ci
 
 on:

@@ -87,9 +87,10 @@ C++ levels belong to the requirements, not to this image.
   release build ([test strategy](../engineering/test-strategy.md#performance)): the image pins the
   toolchain, not the machine.
 - **The libraries of Slint are not in the image.** They enter with the adoption of `slint`.
-- **Accepted cost:** an image of 2.29 GB, of which the nightly toolchain, Miri and the test tools
-  are 0.85 GB (`podman image ls` of the published digests, measured on 2026-12-09 and 2026-12-10),
-  and the CI depends on GHCR.
+- **Accepted cost:** an image of 2.29 GB, the sum of the layers `podman history` lists for the
+  published digest; the layer of the nightly toolchain and Miri is 0.80 GB of it, and
+  cargo-mutants, cargo-deny and cargo-fuzz are 0.02 GB (measured on 2026-12-10 with podman 6.2.1,
+  whose `podman image ls` reports 2.37 GB for the same digest). The CI depends on GHCR.
 
 ## NOT VERIFIED
 

@@ -19,6 +19,7 @@ unsound = "all"
 allow = []
 
 [licenses.private]
+# The crates of the workspace declare publish = false, so their own license is not checked.
 ignore = true
 
 [bans]

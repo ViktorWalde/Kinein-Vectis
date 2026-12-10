@@ -54,7 +54,10 @@ flowchart TD
   ([directories](../architecture/building-blocks.md#the-directories)). In a virtual workspace the
   resolver "should be specified in the [workspace] table" ([resolver][resolver]): `resolver = "3"`.
 - **`[workspace.package]`** holds the edition, 2024 ("By default cargo new creates a manifest with
-  the 2024 edition currently", [manifest][manifest]), and `rust-version`.
+  the 2024 edition currently", [manifest][manifest]), `rust-version`, `license = "AGPL-3.0-only"`
+  ([constraints](../product/constraints.md#technical-constraints)) and `publish = false`: no crate
+  of the workspace is published, and the check of the dependency graph needs the flag
+  ([static analysis](static-analysis-and-supply-chain.md#the-check-of-the-dependency-graph)).
 - **`[workspace.dependencies]`** holds the one version of each dependency; a member names it with
   `workspace = true`.
 - **`[workspace.lints]`** holds the levels of the [code standard](code-standard.md#lint-levels).

@@ -106,8 +106,12 @@ and Cargo are tools the IDE runs for the person, not dependencies: they belong t
 `cargo deny check` runs the four checks in the CI on `Cargo.lock`, configured by `deny.toml` at the
 root (the maintainer's decision of 2026-12-10, P19). Its job enters with the first crate: Cargo
 reads no workspace without a member, and `cargo clippy` there exits with status 101 (measured on
-2026-12-10 with Cargo 1.100.1). The allowed list of licenses starts empty; a license enters it with
-the adoption of the dependency that needs it (check 2 of [the policy](#the-dependency-policy)):
+2026-12-10 with Cargo 1.100.1). The crates of the workspace declare `publish = false`, so
+`[licenses.private]` keeps their own license out of the check: without the flag, the check rejects
+the first crate, "license is not explicitly allowed", and exits with status 4 (measured on
+2026-12-10 with cargo-deny 0.22.3, in a scratch workspace of one member). The allowed list of
+licenses starts empty; a license enters it with the adoption of the dependency that needs it
+(check 2 of [the policy](#the-dependency-policy)):
 
 | Check | What it rejects |
 | --- | --- |
