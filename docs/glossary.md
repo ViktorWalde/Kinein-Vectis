@@ -134,7 +134,7 @@ Every position carries its unit in its type; only the conversions at a boundary 
 
 | Term | Meaning | Owner |
 | --- | --- | --- |
-| product version | The version of Kinein Vectis | [README](../README.md) |
+| product version | The version of Kinein Vectis | None yet: no release exists ([threat model](architecture/threat-model.md#accepted-risks)) |
 | protocol version | The version of the contract between the UI and the core (P04) | [contract](architecture/contract.md) |
 | schema version | The version of the format of a file the core owns | [persistence](architecture/persistence.md) |
 

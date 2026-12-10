@@ -12,5 +12,4 @@ history and in the notices of the respective files. The credits and the rights
 of third parties are preserved; the identification of the initial author does
 not represent exclusive ownership of all contributions or dependencies.
 
-The licensing and its scope are in the [README](README.md#license) and in the
-[NOTICE](NOTICE).
+The licensing and its scope are in the [NOTICE](NOTICE).

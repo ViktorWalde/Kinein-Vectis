@@ -48,7 +48,7 @@ CachyOS until it is taken again.
 - **One maintainer.** The maintainer decides every change of scope, architecture or rule, and
   approves the design of a change before its code is written.
 - **One branch, `main`.** A contributor's change arrives as a pull request
-  ([CONTRIBUTING](../../CONTRIBUTING.md)).
+  ([gates](../engineering/gates.md#the-ci)).
 - **Every commit carries the sign-off of the Developer Certificate of Origin**
   ([DCO.txt](../../DCO.txt)).
 - **The contract between the UI and the core changes only by an approved ADR**
