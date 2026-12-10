@@ -84,8 +84,8 @@ C++ levels belong to the requirements, not to this image.
 - **The libraries of Slint and the nightly toolchain are not in the image.** Each enters with its
   decision: the adoption of `slint`, and P09
   ([pending decisions](../risks/pending-decisions.md)).
-- **Accepted cost:** an image of 1.38 GB (`podman image ls`, measured on 2026-12-09), and the CI
-  depends on GHCR.
+- **Accepted cost:** an image of 1.44 GB (`podman image ls` of the published digest, measured on
+  2026-12-09), and the CI depends on GHCR.
 
 ## NOT VERIFIED
 
