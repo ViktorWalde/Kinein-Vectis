@@ -43,13 +43,19 @@ empty ([building blocks](../architecture/building-blocks.md#the-crates)).
 
 ```mermaid
 flowchart LR
-    M1["1. the workspace<br/>and base"] --> M2["2. sys-fs, codec<br/>after P10, P17"]
+    M1["1. the workspace and base<br/>after the lint levels,<br/>P08 (1), the rank key"]
+    M1 --> M2["2. sys-fs, codec<br/>after P10, P17"]
     M2 --> M3["3. rt, protocol, app<br/>after P04, P07"]
     M3 --> M4["4. storage, sys-io,<br/>sys-process, launch"]
     M4 --> M5["5. workspace,<br/>then the rest of N0"]
 ```
 
-1. The Cargo workspace and `base`, which uses only `std`, so it waits for no decision.
+1. The Cargo workspace and `base`, which uses only `std`, so it waits for no dependency. It waits
+   for three approvals, all in the manifests it creates: the
+   [lint levels](code-standard.md#lint-levels); item 1 of P08, `unsafe_code` forbidden, which
+   M1-2 checks; and the key of the rank
+   ([building blocks](../architecture/building-blocks.md#the-mechanism)). The profiles of P08
+   enter with it, or keep the defaults of Cargo until P08 is decided.
 2. `sys-fs` and `codec`. `codec` needs its JSON crate (P10); it is the first parser of external
    input, so the nightly job enters with it, with its first fuzz target. `sys-fs` opens with
    `O_NOFOLLOW`, a flag that comes with P17

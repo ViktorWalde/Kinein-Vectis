@@ -25,8 +25,11 @@ of these; the core puts the direction of the dependencies where a mistake fails 
    exactly the dependency graph of the manifests.
 2. **The Cargo graph alone is not enough.** "Usually the resolver does not allow cycles in the
    graph, but it does allow them for dev-dependencies" ([Resolver][resolver]). So each crate
-   declares a **rank**, an integer, in its manifest under `[package.metadata]`, a table that "is
-   completely ignored by Cargo and will not be warned about" ([manifest][manifest]). A check over
+   declares a **rank**, an integer, in its manifest as `rank` under `[package.metadata.kinein]`
+   (**proposal**, for the maintainer's approval with the workspace). `[package.metadata]` "is
+   completely ignored by Cargo and will not be warned about" ([manifest][manifest]): with
+   `rank = 0` there, `cargo check` gives no warning and `cargo metadata` reports
+   `{"kinein": {"rank": 0}}` (measured on 2026-12-11 with Cargo 1.100.1). A check over
    the output of `cargo metadata`, with every kind of dependency (normal, build and dev), rejects an
    edge to an equal or higher rank: with every edge going down, a cycle is impossible, and so is
    going up a layer.
@@ -157,7 +160,7 @@ diagrams of every crate and how review judges one responsibility are in
 ## The directories
 
 ```text
-crates/<crate>/Cargo.toml     the manifest, with the rank under [package.metadata]
+crates/<crate>/Cargo.toml     the manifest, with the rank under [package.metadata.kinein]
 crates/<crate>/src/lib.rs     the public API: the only items other crates reach
 crates/<crate>/src/           the implementation; unit tests in a `#[cfg(test)]` module
 crates/<crate>/tests/         the integration tests of the crate's public API
