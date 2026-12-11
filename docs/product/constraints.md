@@ -51,7 +51,8 @@ CachyOS until it is taken again.
   the maintainer's included, and merges only with the required checks of the CI green
   ([gates](../engineering/gates.md#the-ci)).
 - **Every commit carries the sign-off of the Developer Certificate of Origin**
-  ([DCO.txt](../../DCO.txt)).
+  ([DCO.txt](../../DCO.txt)); GitHub requires it also of a commit made in its web interface
+  (`web_commit_signoff_required`).
 - **The contract between the UI and the core changes only by an approved ADR**
   ([contract](../architecture/contract.md)).
 - **Nothing outside the scope enters**: databases, Grafana, remote work over SSH, notebooks. The

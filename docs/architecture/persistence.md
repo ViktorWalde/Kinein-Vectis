@@ -25,7 +25,7 @@ The maintainer's decision of 2026-11-14. State and cache follow the
   the network, where state and drafts live, and each defense of the [threat model](threat-model.md)
   are of the person's scope (the maintainer's decision of 2026-11-26). VS Code splits its settings
   the same way: `application` and `machine` "can only be configured in user settings"
-  ([contribution points](https://code.visualstudio.com/api/references/contribution-points#contributes.configuration)).
+  ([contribution points][vscode-contribution-points]).
 
 ## Writing rules
 
@@ -62,3 +62,5 @@ sequenceDiagram
   ([editing](editing.md)). The file is written by the core, with the guarded write above.
 - **Acceptance:** `kill -9` on the frontend and on the core after long typing with no pause, with
   the loss measured, and a mutant with no maximum delay that must fail.
+
+[vscode-contribution-points]: https://code.visualstudio.com/api/references/contribution-points#contributes.configuration
