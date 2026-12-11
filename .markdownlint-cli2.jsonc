@@ -4,8 +4,11 @@
 {
   "config": {
     "default": true,
-    // Rule 6: 100 columns; a table row and a code block are exempt.
-    "MD013": { "line_length": 100, "tables": false, "code_blocks": false },
+    // Rule 6: 100 columns; a table row, a code block and a link reference definition are exempt.
+    // "stern" also rejects a long line whose words cross column 100 with no space after it, which
+    // the default lets through; a line with no space at all stays exempt. Measured on 2026-12-10
+    // with markdownlint-cli2 0.24.2: a line of 104 columns passes by default and fails with stern.
+    "MD013": { "line_length": 100, "tables": false, "code_blocks": false, "stern": true },
     // A code span may end in a space on purpose: the columns of text-and-positions.md count it.
     "MD038": false
   },
