@@ -86,7 +86,7 @@ flowchart TD
 | [engineering/static-analysis-and-supply-chain.md](engineering/static-analysis-and-supply-chain.md) | Clippy, rustfmt, the dependency policy and the checks that need a nightly toolchain |
 | [engineering/test-strategy.md](engineering/test-strategy.md) | The test layers, the acceptance against the reference IDEs and the performance measurements |
 | [engineering/gates.md](engineering/gates.md) | The order of the gates, the CI, and how a gate proves that it works |
-| [engineering/definition-of-done.md](engineering/definition-of-done.md) | When a change or a milestone may be called done |
+| [engineering/definition-of-done.md](engineering/definition-of-done.md) | When a change or a milestone may be called done, and the scopes a pull request is built in |
 
 Reading order for a newcomer: this file, [product/vision-and-scope.md](product/vision-and-scope.md),
 [architecture/context.md](architecture/context.md),
