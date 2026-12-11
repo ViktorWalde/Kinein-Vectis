@@ -46,9 +46,20 @@ flowchart TD
 - **An orchestrator and a coordinator conduct several responsibilities and execute none:** they
   call, pass results and decide the order. A computation of their own goes to a specialist.
 - **A file never calls the file that commands it**; results go up as return values.
-- **A coordinator is born when the direct command of the orchestrator grows, never before**, as a
-  port is born at its second occurrence. The number of direct subordinates that calls for one is
-  measured once there is code.
+- **A coordinator is a folder** named for its subject: `src/<subject>/mod.rs` is the coordinator,
+  and it declares each specialist of the folder as a private module (`mod lex;`). The compiler
+  then rejects a use of a specialist from outside the folder, and the specialists of one folder
+  still use each other. Measured on 2026-12-11 with Rust 1.100.1, in a scratch crate: a file outside
+  the folder that names `crate::parse::lex::tokens`, a `pub(crate)` function, fails with E0603,
+  "module `lex` is private"; a specialist that uses its sibling builds. The lint
+  `clippy::self_named_module_files` keeps the coordinator inside its folder
+  ([code standard](../engineering/code-standard.md#lint-levels)).
+- **An orchestrator or a coordinator commands from 3 to 5 files directly.** This is a
+  **hypothesis** from the capacity of working memory, about four chunks (Cowan, "The magical
+  number 4 in short-term memory", *Behavioral and Brain Sciences* 24(1), 2001), not a measurement
+  of code. Above five, the files that share a subject go into a coordinator folder; below three,
+  no coordinator is born, as a port is born only at its second occurrence. The gate prints the
+  count, and P21 records its measurement.
 - **An orchestrator that commands every specialist of its context alone is a god file:** the
   bloated controller of GRASP (Larman, *Applying UML and Patterns*, 3rd edition, 2004, chapter 17,
   "Controller"; NOT VERIFIED against the book text).

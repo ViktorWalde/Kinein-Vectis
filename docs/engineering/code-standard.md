@@ -64,7 +64,11 @@ is ignored, to have a lint override a group the priority field needs to be used"
 | `todo`, `unimplemented` | Pending work left as a panic instead of a pending ID |
 
 How much correct code `string_slice` and `iter_over_hash_type` reject is NOT VERIFIED; it is
-measured on the first crate.
+measured on the first crate. One restriction lint at `deny` keeps a form, not a defect:
+`self_named_module_files`, so the coordinator of a folder is its `mod.rs`
+([file roles](../architecture/file-roles.md#the-three-roles)). Measured on 2026-12-11 with Clippy
+0.1.100: on a folder with `mod.rs` it reports nothing, and `mod_module_files`, its opposite,
+reports "`mod.rs` files are not allowed".
 
 **The complexity of a function** is P18: Clippy states that `cognitive_complexity` does not measure
 what its name says, and keeps it in the restriction group "so as to not mislead users into using
