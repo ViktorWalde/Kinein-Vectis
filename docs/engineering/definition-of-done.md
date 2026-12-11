@@ -17,7 +17,9 @@ in [constraints](../product/constraints.md#engineering-before-code).
 6. **Performance measured before and after** at the four sizes, when the change touches a path that
    depends on the size of a file or of the workspace
    ([performance](test-strategy.md#performance)).
-7. **The owning document updated in the same commit,** when the change alters one of its facts.
+7. **The owning document updated in the same commit,** when the change alters one of its facts. A
+   responsibility created, changed or removed enters the diagrams of its crate in the same commit
+   ([file roles](../architecture/file-roles.md#the-life-of-a-responsibility)).
 8. **The explicit list of what was not verified:** an environment, a platform or a case the change
    did not exercise.
 9. **A commit with the sign-off of the DCO** (`git commit -s`, [DCO.txt](../../DCO.txt)), whose

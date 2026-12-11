@@ -55,7 +55,8 @@ flowchart TD
 | [requirements/quality.md](requirements/quality.md) | Within which measured limits: time, memory, security, durability, engineering quality |
 | **Architecture** | |
 | [architecture/context.md](architecture/context.md) | Which processes exist, who decides what, and what the IDE exchanges with the outside |
-| [architecture/building-blocks.md](architecture/building-blocks.md) | Which crates the core has, their ranks, the ports and the roles of the files inside a crate |
+| [architecture/building-blocks.md](architecture/building-blocks.md) | Which crates the core has, their ranks, the ports and where an extension lives |
+| [architecture/file-roles.md](architecture/file-roles.md) | The role of each file inside a crate, what it declares, its criticality, the diagram of each responsibility and how review judges it |
 | [architecture/execution.md](architecture/execution.md) | Where work runs, who owns each piece of data, deadlines, cancellation and the life of a job |
 | [architecture/processes-and-trust.md](architecture/processes-and-trust.md) | How a process is born, what an untrusted workspace may do, and how a workspace gains trust |
 | [architecture/external-processes.md](architecture/external-processes.md) | How a process the core runs lives and is stopped, and the life of an LSP session |
@@ -90,6 +91,7 @@ flowchart TD
 Reading order for a newcomer: this file, [product/vision-and-scope.md](product/vision-and-scope.md),
 [architecture/context.md](architecture/context.md),
 [architecture/building-blocks.md](architecture/building-blocks.md),
+[architecture/file-roles.md](architecture/file-roles.md),
 [engineering/code-standard.md](engineering/code-standard.md) and
 [engineering/definition-of-done.md](engineering/definition-of-done.md). The others are read when
 their subject comes up, one section at a time.
@@ -108,21 +110,24 @@ their subject comes up, one section at a time.
    closest owner.
 5. **Decisions** live in `decisions/` as ADRs, numbered from ADR-0001 in order. A number never
    names two decisions.
-6. **At most 200 lines per file and 100 columns per line**, and each subject in a `##` section
-   whose title stands on its own. The width is the one rustfmt gives code by default
+6. **At most 100 columns per line**, and each subject in a `##` section whose title stands on its
+   own. The width is the one rustfmt gives code by default
    ([`max_width`](https://github.com/rust-lang/rustfmt/blob/main/Configurations.md#max_width)). A
    table row, a Mermaid block, a link reference definition and a line that holds only a link too
-   long to fit are exempt. Past 200 lines, the file splits by responsibility (rule 4). The width
-   is checked by `markdownlint-cli2` in the CI ([gates](engineering/gates.md#the-ci)); the count
-   of lines is not.
+   long to fit are exempt. The width is checked by `markdownlint-cli2` in the CI
+   ([gates](engineering/gates.md#the-ci)). A file has no limit of lines: it is divided by its
+   questions (rule 9), never by its length.
 7. **The first lines name the owner.** The reader decides from them whether the file is needed,
    and then reads only the section needed.
 8. **State, not history.** A file says what holds and where it came from; how it got there belongs
    in the commit message. What leaves the project leaves the documents entirely, with no note that
    it was removed. The exception is the record of the gate measurements, which is the proof of each
    gate ([gates](engineering/gates.md)).
-9. **No god document.** A file answers the one question the map gives it. A subject that needs a
-   second question goes to the owner of that question, or to a new file the maintainer approves.
+9. **No god document.** A file answers the one question the map gives it, and its Owner line
+   (rule 7) states that question. Every `##` section serves it; a section that answers a second
+   question goes to the owner of that question, or to a new file the maintainer approves. This is
+   the rule of [file roles](architecture/file-roles.md#how-review-judges-one-responsibility),
+   applied to a document.
 10. **English, technical and objective.** Each file is product documentation for a contributor: no
     report addressed to a person, no narration of how the text was produced. The maintainer is
     "the maintainer", never a name or a user name.

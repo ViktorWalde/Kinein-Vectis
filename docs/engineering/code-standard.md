@@ -22,6 +22,7 @@ a test, an `#[allow]` and a `println!` each fail `cargo clippy` with status 101.
 | Thresholds and disallowed methods | `clippy.toml` at the root, and one in the crate a list allows ([static analysis](static-analysis-and-supply-chain.md#clippy)) | Clippy |
 | Layout of the code | `rustfmt.toml` at the root: the edition and the style edition, every other option at its default | `cargo fmt --check`, in the CI |
 | Dependency direction and restricted crates | The manifests and the rank of each crate | The check of the crate graph ([building blocks](../architecture/building-blocks.md#what-enforces-each-rule)) |
+| The fields of the header of a Rust file | This page, C6; their meaning in [file roles](../architecture/file-roles.md#what-each-file-declares) | The gate of file roles, when it is written |
 | Every other rule on this page | This page | Review |
 
 - **Warnings:** Cargo's `build.warnings = "deny"` makes Cargo "emit an error for a crate that has
@@ -63,7 +64,11 @@ is ignored, to have a lint override a group the priority field needs to be used"
 | `todo`, `unimplemented` | Pending work left as a panic instead of a pending ID |
 
 How much correct code `string_slice` and `iter_over_hash_type` reject is NOT VERIFIED; it is
-measured on the first crate.
+measured on the first crate. One restriction lint at `deny` keeps a form, not a defect:
+`self_named_module_files`, so the coordinator of a folder is its `mod.rs`
+([file roles](../architecture/file-roles.md#the-three-roles)). Measured on 2026-12-11 with Clippy
+0.1.100: on a folder with `mod.rs` it reports nothing, and `mod_module_files`, its opposite,
+reports "`mod.rs` files are not allowed".
 
 **The complexity of a function** is P18: Clippy states that `cognitive_complexity` does not measure
 what its name says, and keeps it in the restriction group "so as to not mislead users into using
@@ -140,18 +145,32 @@ that breaks it fails review, like a warning. No tool enforces these rules.
 | C11 | A file is cited by its path from the repository root (`docs/...`, `crates/...`) | The path works from any directory |
 | C12 | Never a person's name or user name ("the maintainer"), a mention of the tools that helped write the code, or commented-out code outside a corpus | The code describes the product, not who or what wrote it |
 
-The header (C6) of a Rust file is its module documentation; TOML, YAML and shell use `#`:
+The header (C6) of a Rust file is its module documentation, with the fields of
+[file roles](../architecture/file-roles.md#what-each-file-declares):
 
 ```text
-//! <One sentence: what the file is or does.>
+//! Responsibility: <one sentence: the one design decision the file hides.>
 //!
+//! Role: <orchestrator, coordinator or specialist>
+//! Commanded by: <path from the repository root, or none in lib.rs>
+//! Criticality: <data, security, availability or degraded; every level that applies>
 //! Documented in: <path from the repository root>[, section "<heading>"]
 //!
 //! <Optional paragraphs: rules, sources, limits.>
 ```
 
-Above 200 lines of code, the header also has the `Layout:` field of the
-[file roles](../architecture/building-blocks.md#inside-a-crate-file-roles). Corpus marks are
+TOML, YAML and shell use `#`, and open with one sentence, what the file is or does, followed by
+`Documented in:` and the optional paragraphs. In `app`, the registration of an
+[extension](../architecture/building-blocks.md#extensions) is under this comment, and the section
+lists the extensions in the order they entered:
+
+```text
+// Extension: <what it adds>.
+// Criticality: <the levels of its header>.
+// Documented in: <path from the repository root>[, section "<heading>"]
+```
+
+Corpus marks are
 `// reject: <the defect>` and `// accept: <the form>`, with no final period. Corpus code is data:
 rustfmt leaves it as written (`#[rustfmt::skip]`, [rustfmt][rustfmt-skip]), but its comments follow
 this standard.

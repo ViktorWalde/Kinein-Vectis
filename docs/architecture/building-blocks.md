@@ -1,13 +1,13 @@
 # Building blocks
 
-Owner: which crates the core has, what each one does, who may use whom, how the files inside a
-crate are ranked, and what enforces it. The processes and who decides what are in
-[context](context.md).
+Owner: which crates the core has, what each one does, who may use whom, where an extension lives,
+and what enforces it.
+The files inside a crate are in [file roles](file-roles.md); the processes and who decides what
+are in [context](context.md).
 
-State: the decomposition into these modules was approved by the maintainer on 2026-11-25, and the
-file roles on 2026-11-23; their form as crates of a Cargo workspace waits for the maintainer's
-review. No crate exists yet. The inside of `rt` and of `protocol` waits for P07 and P04; this
-page fixes only their boundary.
+State: the decomposition into these modules was approved by the maintainer on 2026-11-25; its
+form as crates of a Cargo workspace waits for the maintainer's review. No crate exists yet. The
+inside of `rt` and of `protocol` waits for P07 and P04; this page fixes only their boundary.
 
 ## The problem, before the solution
 
@@ -127,38 +127,35 @@ outside them. That is how the core runs in tests without the frontend and with d
 It costs one indirection per I/O event, which is negligible there. A generic parameter removes the
 cost, but every user of the port becomes generic and the build time grows.
 
+## Extensions
+
+An extension adds a behavior to a capability through a port that capability declares, with no
+change to the crate of the port. It is neither the product adapter of an I/O port, which lives in
+the core binary ([ports and adapters](#ports-and-adapters)), nor a new capability, which is a crate
+in `crates/` ([the crates](#the-crates)).
+
+- **Each extension is a crate,** in `extensions/<crate>/<extension>/`: `<crate>` is the crate whose
+  port it implements, and `<extension>` names what it adds. Its package is
+  `kinein-ext-<crate>-<extension>`. A crate reaches only the public items of another, so the
+  extension never reaches the private items of the crate it extends: the compiler keeps that crate
+  closed for modification.
+- **Its rank** is above every crate it uses and below `app`, by the rule of the ranks.
+- **`app` registers it,** in one section that lists the extensions in the order they entered, each
+  registration under the comment of the [code standard](../engineering/code-standard.md#comments).
+- **No extension on a path that runs per byte or per character.** Measured on 2026-12-11 with
+  Rust 1.100.1, in a scratch workspace, 400 million calls each: a small function of another crate
+  took the time of the same function in the calling crate (260 ms, inlined with `lto` off, thin
+  and fat), and a call through a `dyn` port to another crate took 436 ms, and 529 to 544 ms with
+  `lto = "fat"`. Such a path uses a generic port, or stays in the capability.
+- **The first extension of a crate creates its port,** as a port is born at its second occurrence,
+  and `extensions/` is born with the first extension.
+
 ## Inside a crate: file roles
 
-A crate divides further, file by file, into three roles. The rule is the one between crates: a file
-uses only files below it, so the dependencies go down and there is no cycle. This is the *uses
-hierarchy* (Parnas, "Designing Software for Ease of Extension and Contraction", *IEEE Transactions
-on Software Engineering* SE-5(2), 1979), applied to the files of one crate.
-
-```mermaid
-flowchart TD
-    O["orchestrator<br/>conducts the context of the crate<br/>with finished pieces, no specialized work"]
-    O --> CA["coordinator<br/>the same, for one subcontext"]
-    O --> S3["specialist<br/>one responsibility"]
-    CA --> S1["specialist"]
-    CA --> S2["specialist"]
-    S1 --> S2
-```
-
-- **A file never calls the file that commands it**; results go up as return values.
-- **A coordinator is born when the direct command of the orchestrator grows, never before**, as a
-  port is born at its second occurrence. The number of direct subordinates that calls for one is
-  measured once there is code.
-- **An orchestrator that commands every specialist of its context alone is a god file:** the
-  bloated controller of GRASP (Larman, *Applying UML and Patterns*, 3rd edition, 2004, chapter 17,
-  "Controller"; NOT VERIFIED against the book text).
-- **No line cap**, per file or per function: a specialist is as long as its responsibility. Per
-  function, Clippy's cognitive complexity, with the threshold of the
-  [code standard](../engineering/code-standard.md).
-- **A large file is organized.** Above 200 lines of code, its module documentation (`//!`) has a
-  `Layout:` field (each section, what it does, whom it talks to), the body a divider per section,
-  and the owning document its Mermaid diagram. An orchestrator or a coordinator names the files it
-  commands, and the owning document has their diagram.
-- **Before a file is written**, its role and the file that commands it are decided.
+A crate divides further, file by file, into an orchestrator, coordinators and specialists, under
+the rule between crates: a file uses only files below it. The roles, what each file declares, the
+diagrams of every crate and how review judges one responsibility are in
+[file roles](file-roles.md).
 
 ## The directories
 
@@ -167,6 +164,7 @@ crates/<crate>/Cargo.toml     the manifest, with the rank under [package.metadat
 crates/<crate>/src/lib.rs     the public API: the only items other crates reach
 crates/<crate>/src/           the implementation; unit tests in a `#[cfg(test)]` module
 crates/<crate>/tests/         the integration tests of the crate's public API
+extensions/<crate>/<ext>/     an extension of <crate>, a crate with the same layout
 ```
 
 The package is `kinein-<crate>` and the library `kinein_<crate>`; `sys-process` is
@@ -183,8 +181,8 @@ The package is `kinein-<crate>` and the library `kinein_<crate>`; `sys-process` 
 | Process creation only in `sys-process` | Clippy, `disallowed_methods` | To be configured and measured |
 | Threads only inside `rt` | Clippy, `disallowed_methods` on the thread-creating functions | Proposal, with P07 |
 | The domain does not know the wire | `protocol` has a higher rank than the domain | By the rank check |
-| File roles: the declared role and commander against the real `use` items, the downward direction, `Layout:` and the diagram | A gate in the CI, with a corpus and measured effectiveness | Approved, to be written |
-| One responsibility per file | No tool decides it | Review |
+| An extension reaches only the public API of the crate it extends | `rustc`: visibility across crates | By construction |
+| File roles: declarations, direction between files, diagrams and one responsibility per file | The gate of file roles and review ([file roles](file-roles.md#what-enforces-each-rule)) | Approved, to be written |
 
 ## Against over-engineering
 
