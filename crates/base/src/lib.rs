@@ -2,12 +2,13 @@
 //!
 //! Role: orchestrator
 //! Commanded by: none
-//! Criticality: data, degraded
+//! Criticality: degraded
 //! Documented in: docs/crates/base.md
 //!
 //! The items other crates reach are the ones this file re-exports; every module stays private
-//! (docs/architecture/building-blocks.md, section "The directories"). The criticality is the union
-//! of the files it re-exports.
+//! (docs/architecture/building-blocks.md, section "The directories"). Its one defect that builds
+//! and passes the tests swaps two names in a re-export, hence the level `degraded`
+//! (docs/crates/base.md, section "The files").
 
 mod cause;
 mod id;

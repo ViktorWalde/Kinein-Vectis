@@ -103,7 +103,9 @@ responsibility has its diagram:
   its `Responsibility:` sentence and its criticality, and one edge `A --> B` for each file A that
   uses file B.
 - **The flow of every orchestrator and coordinator:** a `sequenceDiagram` whose participants are
-  the files it commands, with the order of the calls and what each one returns.
+  the files it commands, with the order of the calls and what each one returns. A `lib.rs` whose
+  items are only `mod` declarations and `use` re-exports calls nothing, so it has no flow: the
+  file graph already shows the files it uses (the maintainer's decision of 2026-12-11).
 - **The item graph of every specialist:** a `flowchart LR` with one node per item (function, type,
   trait, `impl`, constant) and one edge for each use between items.
 - **The gate writes the file graph and the item graphs** from the code, each between the lines
@@ -162,7 +164,7 @@ decides meaning ([FM-15](../risks/failure-modes.md)).
 | Every `.rs` file has `Responsibility:`, `Role:`, `Commanded by:`, `Criticality:` and `Documented in:` | The gate of file roles | Approved, to be written |
 | No cycle between files; no file uses the file that commands it or one above that; `Commanded by:` names a file that uses it | The same gate | Same |
 | The file graph equals the real uses between the files, each node repeats the sentence and the criticality of the header, and the item graph of a specialist equals its items and their uses | The same gate writes both graphs; in check mode it fails on a difference | Same |
-| The participants of a flow are the files the orchestrator or coordinator uses | The same gate | Same |
+| The participants of a flow are the files the orchestrator or coordinator uses; a `lib.rs` of only `mod` and `use` items has no flow | The same gate | Same |
 | The comment of an extension's registration repeats the criticality of its header | The same gate | Same |
 | The order and the returns of a flow match the code | Review | |
 | One responsibility per specialist | Review, by the criteria above | |

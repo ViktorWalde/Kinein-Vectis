@@ -16,10 +16,17 @@ from the code, enters with the second crate
 
 | File | Role | Responsibility | Criticality |
 | --- | --- | --- | --- |
-| `crates/base/src/lib.rs` | Orchestrator | The public API of base, the vocabulary with no I/O that every crate shares | data, degraded |
+| `crates/base/src/lib.rs` | Orchestrator | The public API of base, the vocabulary with no I/O that every crate shares | degraded |
 | `crates/base/src/cause.rs` | Specialist | Why a request ends without its result, one named cause for each reason | degraded |
 | `crates/base/src/id.rs` | Specialist | The identity of a request, of a job and of a generation, each a type of its own | data |
 
+- **`lib.rs`** re-exports `Interruption`, `RequestId`, `JobId` and `Generation` and keeps its
+  modules private. Its one defect that builds and passes the tests swaps two names in a re-export:
+  measured on 2026-12-11 in a copy of the crate, `JobId as RequestId, RequestId as JobId` passes
+  the build, Clippy and every test, since the two types stay distinct, and only the name that
+  `Debug` prints is wrong. A defect that drops or merges a re-export fails the build: the type left
+  without a use is dead code, and `build.warnings = "deny"` stops it. A wrong name misleads and
+  loses nothing, hence `degraded`.
 - **`cause.rs`** holds `Interruption`, with `DeadlineExceeded` and `RequestCancelled`: two causes,
   neither of them "stale" (E7 of [execution](../architecture/execution.md#invariants);
   [FM-19](../risks/failure-modes.md)). A wrong cause misleads the person and loses nothing, hence
@@ -34,7 +41,7 @@ from the code, enters with the second crate
 
 ```mermaid
 flowchart TD
-    lib["crates/base/src/lib.rs<br/>The public API of base, the vocabulary with no I/O that every crate shares<br/>data, degraded"]
+    lib["crates/base/src/lib.rs<br/>The public API of base, the vocabulary with no I/O that every crate shares<br/>degraded"]
     cause["crates/base/src/cause.rs<br/>Why a request ends without its result, one named cause for each reason<br/>degraded"]
     id["crates/base/src/id.rs<br/>The identity of a request, of a job and of a generation, each a type of its own<br/>data"]
     lib --> cause
@@ -43,9 +50,9 @@ flowchart TD
 
 ## The flow of lib.rs
 
-`lib.rs` calls no function: it declares its modules private and re-exports their public items,
-`Interruption`, `RequestId`, `JobId` and `Generation`. Its flow is that list; it gets a
-`sequenceDiagram` with its first call.
+`lib.rs` holds only `mod` declarations and re-exports, so it has no flow
+([file roles](../architecture/file-roles.md#the-diagrams)); the file graph above shows the files
+it uses.
 
 ## The item graph of cause.rs
 

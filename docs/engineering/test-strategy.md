@@ -6,7 +6,8 @@ measurements. The limits are in the
 [quality requirements](../requirements/quality.md); the gates that run the tests, in
 [gates](gates.md).
 
-State on 2026-12-05: no test exists. Each layer below is born with the first code it proves.
+State on 2026-12-11: the first tests are those of `base` ([base](../crates/base.md)). Each layer
+below is born with the first code it proves.
 
 ## Rules of every test
 

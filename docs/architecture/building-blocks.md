@@ -6,8 +6,8 @@ The files inside a crate are in [file roles](file-roles.md); the processes and w
 are in [context](context.md).
 
 State: the decomposition into these modules was approved by the maintainer on 2026-11-25; its
-form as crates of a Cargo workspace waits for the maintainer's review. `base` is the one crate
-that exists ([base](../crates/base.md)). The
+form as crates of a Cargo workspace is the maintainer's decision of 2026-12-11. `base` is the one
+crate that exists ([base](../crates/base.md)). The
 inside of `rt` and of `protocol` waits for P07 and P04; this page fixes only their boundary.
 
 ## The problem, before the solution
