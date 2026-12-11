@@ -87,7 +87,7 @@ flowchart TD
 | [engineering/supply-chain.md](engineering/supply-chain.md) | The policy that admits a dependency, the inventory of what comes from outside and the check of the dependency graph |
 | [engineering/test-strategy.md](engineering/test-strategy.md) | The test layers, the checks that need a nightly toolchain, the acceptance against the reference IDEs and the performance measurements |
 | [engineering/gates.md](engineering/gates.md) | The order of the gates, the CI, and how a gate proves that it works |
-| [engineering/definition-of-done.md](engineering/definition-of-done.md) | When a change or a milestone may be called done |
+| [engineering/definition-of-done.md](engineering/definition-of-done.md) | When a change or a milestone may be called done, and the scopes a pull request is built in |
 
 Reading order for a newcomer: this file, [product/vision-and-scope.md](product/vision-and-scope.md),
 [architecture/context.md](architecture/context.md),

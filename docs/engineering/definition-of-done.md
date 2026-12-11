@@ -1,8 +1,33 @@
 # Definition of done
 
-Owner: when a change and when a milestone may be called done. "Done" without every item is not
-done: it is "partial", with the list of what is missing. The five conditions before any code are
+Owner: when a change and when a milestone may be called done, and the scopes a pull request is
+built in. "Done" without every item is not done: it is "partial", with the list of what is
+missing. The five conditions before any code are
 in [constraints](../product/constraints.md#engineering-before-code).
+
+## A pull request and its scopes
+
+A pull request delivers one capability, and it is built in scopes, one commit each (the
+maintainer's decision of 2026-12-11):
+
+1. **The plan comes first.** The pull request opens as a draft, and its description names the
+   capability and lists the scopes: the files of each one and the criterion it closes. The
+   maintainer approves that list before the code
+   ([constraints](../product/constraints.md#organizational-constraints)); a change of the list
+   changes the description first.
+2. **A scope changes at most three `.rs` files of `src/`,** with their tests and the document of
+   their crate in the same commit. The scopes go from the bottom up: a file is written after the
+   files it uses ([file roles](../architecture/file-roles.md#the-three-roles)). A pull request of
+   documents or configuration alone is one scope.
+3. **A scope is a change:** it meets every item of [every change](#every-change) alone, so it
+   builds and its tests pass without the scopes after it.
+4. **A scope starts after the one before it is green in the CI.** A newer push cancels the run of
+   the CI on the same pull request (`cancel-in-progress: true` in `.github/workflows/ci.yml`), so
+   a scope pushed early leaves the one before it unchecked.
+5. **The squash keeps every scope.** The merge writes the message of every commit of the pull
+   request into the commit that reaches `main` (`squash_merge_commit_message` is
+   `COMMIT_MESSAGES`, read through the GitHub API on 2026-12-11), so the `Measured:` and
+   `Not verified:` of each scope stay in the history.
 
 ## Every change
 
