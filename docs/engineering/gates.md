@@ -74,6 +74,16 @@ and published by the workflow `toolchain-image`.
 | Nightly | On `$VECTIS_NIGHTLY`: `cargo miri test` and a short round of `cargo fuzz run` under AddressSanitizer ([static analysis](static-analysis-and-supply-chain.md#the-checks-that-need-a-nightly-toolchain)) | Undefined behavior; a crash | The first `unsafe` block or the first parser of external input |
 | Sign-off | Each commit of a pull request carries `Signed-off-by` ([DCO.txt](../../DCO.txt)) | A commit without it | The first pull request of another author |
 
+**What makes a check required** is the ruleset of the default branch on GitHub, which has no
+bypass, not even for the maintainer. A change reaches `main` only through a pull request whose
+required checks pass on a branch up to date with `main`, with its conversations resolved; it merges
+by squash, so `main` has a linear history, and `main` takes no force push and no deletion. The
+ruleset is the truth for its rules (`gh api repos/{owner}/{repo}/rules/branches/main`,
+[rule 2](../README.md#rules-of-this-tree)). A job of the table becomes a required check once it is
+on `main`: a required check that never runs blocks every pull request. Measured on 2026-12-10
+through the GitHub API: the required check is `documents-and-workflows`, and the ruleset reports
+`current_user_can_bypass: never` for the maintainer.
+
 The workflow itself is part of the supply chain
 ([threat model](../architecture/threat-model.md#the-build-and-the-shipped-binary)):
 
