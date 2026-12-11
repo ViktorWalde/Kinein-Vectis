@@ -1,8 +1,9 @@
 # Toolchain and build
 
-Owner: the toolchain pinned in the repository, the Cargo workspace, the build profiles and the
-hardening of the binaries. The lint levels are in the [code standard](code-standard.md); the tools
-that check the code and its dependencies, in [static analysis](static-analysis-and-supply-chain.md).
+Owner: the toolchain pinned in the repository, the Cargo workspace, the build profiles, the
+hardening of the binaries and the development box. The lint levels are in the
+[code standard](code-standard.md); the tools that check the code and its dependencies, in
+[static analysis](static-analysis-and-supply-chain.md).
 
 State on 2026-12-10: `rust-toolchain.toml` and `.cargo/config.toml` are in the repository and are
 the truth for what they hold ([rule 2](../README.md#rules-of-this-tree)). No workspace exists:
@@ -114,6 +115,35 @@ binary its own run built and fails when the type of a position-independent execu
 non-executable stack is missing (**proposal**: it enters with the first release binary, and its
 ELF reader enters as a dev-dependency, approved with the test).
 
+## The development box
+
+A contributor builds, tests and checks in the Distrobox `vectis-dev`, made from the toolchain
+image by the digest that `.github/workflows/ci.yml` names, so a local run has the toolchain and
+the tools of the CI ([ADR-0003](../decisions/ADR-0003-one-toolchain-image.md)). From the root of
+the repository:
+
+```sh
+image=$(grep -o 'ghcr\.io/[^ ]*@sha256:[0-9a-f]*' .github/workflows/ci.yml | sort -u)
+distrobox create --name vectis-dev --image "$image"
+distrobox enter vectis-dev
+```
+
+A new digest in `ci.yml` is a new box: `distrobox rm vectis-dev`, then the same commands. The
+checks, from the root of the repository:
+
+| Check | Command | Where |
+| --- | --- | --- |
+| The Cargo jobs of the [CI](gates.md#the-ci): fmt, then Clippy, the tests in debug and release and `cargo deny` in parallel | `tools/ci-local.sh` | The host or the box; on the host it enters the box |
+| The documents and the workflows | `markdownlint-cli2 "**/*.md"`; `typos`; `actionlint` | The box |
+| The relative links and their anchors | `python3 -I -B tools/links.py` | The host or the box |
+
+`tools/ci-local.sh` builds each job in a directory of its own under `/tmp`, removed at the end,
+and exits with status 2 while the repository has no `Cargo.toml`. `tools/links.py` is a check for
+the contributor, not a gate of the CI: a gate enters only with its effectiveness measured
+([gates](gates.md#the-method)). Measured on 2026-12-10 with distrobox 1.8.2.5: `distrobox create
+--dry-run` accepts the command above; `tools/ci-local.sh`, run on the host, passes on a scratch
+workspace with one member; `tools/links.py` finds no broken link in the repository.
+
 ## Build scripts and procedural macros
 
 A build script or a procedural macro of a dependency runs on the machine that builds the IDE
@@ -123,6 +153,8 @@ runs is part of the adoption of the dependency
 
 ## NOT VERIFIED
 
+- That `tools/links.py` computes every anchor as GitHub does; it resolves every anchor this
+  repository links to.
 - The profiles and the hardening: no workspace exists, so no binary of the project has been built.
 - The flags the build script of the `tree-sitter` crate passes to the C compiler.
 - The cost of `overflow-checks = true` in release.

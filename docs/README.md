@@ -81,7 +81,7 @@ flowchart TD
 | **Engineering** | |
 | [engineering/code-standard.md](engineering/code-standard.md) | The Rust rules of the project, the comment standard and what enforces each rule |
 | [engineering/silent-defects.md](engineering/silent-defects.md) | The defects the Rust compiler does not reject, and the defense against each one |
-| [engineering/toolchain-and-build.md](engineering/toolchain-and-build.md) | The pinned toolchain, the Cargo workspace, the profiles and the hardening |
+| [engineering/toolchain-and-build.md](engineering/toolchain-and-build.md) | The pinned toolchain, the Cargo workspace, the profiles, the hardening and the development box |
 | [engineering/static-analysis-and-supply-chain.md](engineering/static-analysis-and-supply-chain.md) | Clippy, rustfmt, the dependency policy and the checks that need a nightly toolchain |
 | [engineering/test-strategy.md](engineering/test-strategy.md) | The test layers, the acceptance against the reference IDEs and the performance measurements |
 | [engineering/gates.md](engineering/gates.md) | The order of the gates, the CI, and how a gate proves that it works |
