@@ -95,6 +95,10 @@ The workflow itself is part of the supply chain
   ([secure use][gha-secure]).
 - **No credential stays on the runner:** `actions/checkout` persists the token by default, and
   `persist-credentials: false` opts out ([checkout][checkout]).
+- **The repository runs no other action:** only actions of GitHub itself, each pinned by its full
+  commit SHA (`allowed_actions: selected`, `sha_pinning_required: true`), and the CI of a pull
+  request from an outside contributor runs only after the maintainer approves it
+  (`approval_policy: all_external_contributors`). Measured on 2026-12-10 through the GitHub API.
 
 A run on a GitHub runner proves the toolchain of the image, not the
 [machine of reference](../product/constraints.md#the-machine-of-reference): the performance is

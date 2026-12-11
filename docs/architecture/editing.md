@@ -39,7 +39,7 @@ it reaches the limits of NFR-EDIT-02.
 
 The method of the JetBrains IDEs: each file falls in a tier by its size, and the person is told
 when a file leaves the full tier, with the limit and the actual size
-([CLion: File size and length limits](https://www.jetbrains.com/help/clion/configuring-file-size-limit.html)).
+([CLion: File size and length limits][clion-limits]).
 The core decides the tier from the size on disk and the limits in the settings (FR-SET-01); the
 frontend shows the notice and lets the person raise the limit.
 
@@ -191,3 +191,5 @@ stateDiagram-v2
   example.
 - Which Slint release brings `StyledText`, and whether its links or images open a connection.
 - Input methods and AT-SPI on a Slint component.
+
+[clion-limits]: https://www.jetbrains.com/help/clion/configuring-file-size-limit.html
