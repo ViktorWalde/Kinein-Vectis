@@ -1,13 +1,12 @@
 # Building blocks
 
-Owner: which crates the core has, what each one does, who may use whom, how the files inside a
-crate are ranked, and what enforces it. The processes and who decides what are in
-[context](context.md).
+Owner: which crates the core has, what each one does, who may use whom, and what enforces it.
+The files inside a crate are in [file roles](file-roles.md); the processes and who decides what
+are in [context](context.md).
 
-State: the decomposition into these modules was approved by the maintainer on 2026-11-25, and the
-file roles on 2026-11-23; their form as crates of a Cargo workspace waits for the maintainer's
-review. No crate exists yet. The inside of `rt` and of `protocol` waits for P07 and P04; this
-page fixes only their boundary.
+State: the decomposition into these modules was approved by the maintainer on 2026-11-25; its
+form as crates of a Cargo workspace waits for the maintainer's review. No crate exists yet. The
+inside of `rt` and of `protocol` waits for P07 and P04; this page fixes only their boundary.
 
 ## The problem, before the solution
 
@@ -126,36 +125,10 @@ cost, but every user of the port becomes generic and the build time grows.
 
 ## Inside a crate: file roles
 
-A crate divides further, file by file, into three roles. The rule is the one between crates: a file
-uses only files below it, so the dependencies go down and there is no cycle. This is the *uses
-hierarchy* (Parnas, "Designing Software for Ease of Extension and Contraction", *IEEE Transactions
-on Software Engineering* SE-5(2), 1979), applied to the files of one crate.
-
-```mermaid
-flowchart TD
-    O["orchestrator<br/>conducts the context of the crate<br/>with finished pieces, no specialized work"]
-    O --> CA["coordinator<br/>the same, for one subcontext"]
-    O --> S3["specialist<br/>one responsibility"]
-    CA --> S1["specialist"]
-    CA --> S2["specialist"]
-    S1 --> S2
-```
-
-- **A file never calls the file that commands it**; results go up as return values.
-- **A coordinator is born when the direct command of the orchestrator grows, never before**, as a
-  port is born at its second occurrence. The number of direct subordinates that calls for one is
-  measured once there is code.
-- **An orchestrator that commands every specialist of its context alone is a god file:** the
-  bloated controller of GRASP (Larman, *Applying UML and Patterns*, 3rd edition, 2004, chapter 17,
-  "Controller"; NOT VERIFIED against the book text).
-- **No line cap**, per file or per function: a specialist is as long as its responsibility. Per
-  function, Clippy's cognitive complexity, with the threshold of the
-  [code standard](../engineering/code-standard.md).
-- **A large file is organized.** Above 200 lines of code, its module documentation (`//!`) has a
-  `Layout:` field (each section, what it does, whom it talks to), the body a divider per section,
-  and the owning document its Mermaid diagram. An orchestrator or a coordinator names the files it
-  commands, and the owning document has their diagram.
-- **Before a file is written**, its role and the file that commands it are decided.
+A crate divides further, file by file, into an orchestrator, coordinators and specialists, under
+the rule between crates: a file uses only files below it. The roles, what each file declares, the
+diagrams of every crate and how review judges one responsibility are in
+[file roles](file-roles.md).
 
 ## The directories
 
@@ -180,8 +153,7 @@ The package is `kinein-<crate>` and the library `kinein_<crate>`; `sys-process` 
 | Process creation only in `sys-process` | Clippy, `disallowed_methods` | To be configured and measured |
 | Threads only inside `rt` | Clippy, `disallowed_methods` on the thread-creating functions | Proposal, with P07 |
 | The domain does not know the wire | `protocol` has a higher rank than the domain | By the rank check |
-| File roles: the declared role and commander against the real `use` items, the downward direction, `Layout:` and the diagram | A gate in the CI, with a corpus and measured effectiveness | Approved, to be written |
-| One responsibility per file | No tool decides it | Review |
+| File roles: declarations, direction between files, diagrams and one responsibility per file | The gate of file roles and review ([file roles](file-roles.md#what-enforces-each-rule)) | Approved, to be written |
 
 ## Against over-engineering
 

@@ -55,7 +55,8 @@ flowchart TD
 | [requirements/quality.md](requirements/quality.md) | Within which measured limits: time, memory, security, durability, engineering quality |
 | **Architecture** | |
 | [architecture/context.md](architecture/context.md) | Which processes exist, who decides what, and what the IDE exchanges with the outside |
-| [architecture/building-blocks.md](architecture/building-blocks.md) | Which crates the core has, their ranks, the ports and the roles of the files inside a crate |
+| [architecture/building-blocks.md](architecture/building-blocks.md) | Which crates the core has, their ranks and the ports |
+| [architecture/file-roles.md](architecture/file-roles.md) | The role of each file inside a crate, what it declares, the diagrams of its files and how review judges one responsibility |
 | [architecture/execution.md](architecture/execution.md) | Where work runs, who owns each piece of data, deadlines, cancellation and the life of a job |
 | [architecture/processes-and-trust.md](architecture/processes-and-trust.md) | How a process is born, what an untrusted workspace may do, and how a workspace gains trust |
 | [architecture/external-processes.md](architecture/external-processes.md) | How a process the core runs lives and is stopped, and the life of an LSP session |
@@ -90,6 +91,7 @@ flowchart TD
 Reading order for a newcomer: this file, [product/vision-and-scope.md](product/vision-and-scope.md),
 [architecture/context.md](architecture/context.md),
 [architecture/building-blocks.md](architecture/building-blocks.md),
+[architecture/file-roles.md](architecture/file-roles.md),
 [engineering/code-standard.md](engineering/code-standard.md) and
 [engineering/definition-of-done.md](engineering/definition-of-done.md). The others are read when
 their subject comes up, one section at a time.
