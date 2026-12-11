@@ -142,21 +142,31 @@ that breaks it fails review, like a warning. No tool enforces these rules.
 | C12 | Never a person's name or user name ("the maintainer"), a mention of the tools that helped write the code, or commented-out code outside a corpus | The code describes the product, not who or what wrote it |
 
 The header (C6) of a Rust file is its module documentation, with the fields of
-[file roles](../architecture/file-roles.md#what-each-file-declares); above 200 lines of code it
-also has `Layout:`:
+[file roles](../architecture/file-roles.md#what-each-file-declares):
 
 ```text
 //! Responsibility: <one sentence: the one design decision the file hides.>
 //!
 //! Role: <orchestrator, coordinator or specialist>
 //! Commanded by: <path from the repository root, or none in lib.rs>
+//! Criticality: <data, security, availability or degraded; every level that applies>
 //! Documented in: <path from the repository root>[, section "<heading>"]
 //!
 //! <Optional paragraphs: rules, sources, limits.>
 ```
 
 TOML, YAML and shell use `#`, and open with one sentence, what the file is or does, followed by
-`Documented in:` and the optional paragraphs. Corpus marks are
+`Documented in:` and the optional paragraphs. In `app`, the registration of an
+[extension](../architecture/building-blocks.md#extensions) is under this comment, and the section
+lists the extensions in the order they entered:
+
+```text
+// Extension: <what it adds>.
+// Criticality: <the levels of its header>.
+// Documented in: <path from the repository root>[, section "<heading>"]
+```
+
+Corpus marks are
 `// reject: <the defect>` and `// accept: <the form>`, with no final period. Corpus code is data:
 rustfmt leaves it as written (`#[rustfmt::skip]`, [rustfmt][rustfmt-skip]), but its comments follow
 this standard.

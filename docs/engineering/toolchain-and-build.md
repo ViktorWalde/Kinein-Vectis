@@ -51,9 +51,10 @@ flowchart TD
     CARGO --> MEMBERS["crates/&lt;crate&gt;<br/>inherit package, dependencies, lints"]
 ```
 
-- **A virtual workspace at the root**, with the members in `crates/`
-  ([directories](../architecture/building-blocks.md#the-directories)). In a virtual workspace the
-  resolver "should be specified in the [workspace] table" ([resolver][resolver]): `resolver = "3"`.
+- **A virtual workspace at the root**, with the members in `crates/` and, from the first
+  extension, in `extensions/` ([directories](../architecture/building-blocks.md#the-directories)).
+  In a virtual workspace the resolver "should be specified in the [workspace] table"
+  ([resolver][resolver]): `resolver = "3"`.
 - **`[workspace.package]`** holds the edition, 2024 ("By default cargo new creates a manifest with
   the 2024 edition currently", [manifest][manifest]), `rust-version`, `license = "AGPL-3.0-only"`
   ([constraints](../product/constraints.md#technical-constraints)) and `publish = false`: no crate
