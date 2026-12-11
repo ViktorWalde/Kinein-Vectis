@@ -16,7 +16,9 @@ use std::fmt;
 /// The cause that ends a request before its result.
 ///
 /// The type is not `#[non_exhaustive]`, so a caller matches each cause by name, and a cause added
-/// here stops the build of every `match` that has no arm for it and no wildcard.
+/// here stops the build of every `match` that has no arm for it and no wildcard. Measured on
+/// 2026-12-11 with rustc 1.100.1: a `match` that leaves a variant out fails with E0004, and one
+/// with a wildcard builds.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Interruption {
     /// The deadline of the request expired before its result.

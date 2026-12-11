@@ -21,10 +21,10 @@ decided, so the table of [the profiles](#the-profiles) is a **proposal**.
   `RUSTUP_TOOLCHAIN` variable, a directory override, the toolchain file and the default toolchain
   ([overrides][rustup-overrides]). The CI and the measurements set none of the first three, so the
   file decides.
-- **The version** is pinned with the first crate. The candidate is the stable toolchain installed
-  on the [machine of reference](../product/constraints.md#the-machine-of-reference). A new version
-  is a commit of its own, with the whole suite green and the performance measured at the four
-  sizes ([definition of done](definition-of-done.md)), and a new
+- **The version** of a new pin has as its candidate the stable toolchain installed on the
+  [machine of reference](../product/constraints.md#the-machine-of-reference). A new version is a
+  commit of its own, with the whole suite green and the performance measured at the four sizes
+  ([definition of done](definition-of-done.md)), and a new
   [toolchain image](../decisions/ADR-0003-one-toolchain-image.md): the image holds only the
   version it was built with and refuses to download another.
 - **`rust-version` equals the pinned version.** With resolver `"3"`, Cargo then prefers the

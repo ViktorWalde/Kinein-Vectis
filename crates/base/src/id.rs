@@ -150,7 +150,7 @@ impl Generation {
     /// # Panics
     ///
     /// When the counter of 64 bits is exhausted, a broken invariant (E5): at one generation per
-    /// nanosecond, the 2^64 values last about 584 years.
+    /// nanosecond, the 2^64 values last 2^64 / (10^9 * 86,400 * 365.25), about 584 years.
     #[must_use]
     pub fn next(self) -> Self {
         Self(
