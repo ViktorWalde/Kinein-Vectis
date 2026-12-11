@@ -64,7 +64,7 @@ flowchart TD
 | --- | --- |
 | No crate of the core has Slint or a frontend crate in its dependency graph (NFR-ARCH-01) | The check of the crate graph ([building blocks](building-blocks.md#what-enforces-each-rule)) |
 | The core is testable without the frontend and without a real loop | The tests of the core crates use the test doubles of the [ports](building-blocks.md#ports-and-adapters) |
-| A dependency enters one at a time, approved | [Supply chain](../engineering/static-analysis-and-supply-chain.md) |
+| A dependency enters one at a time, approved | [Supply chain](../engineering/supply-chain.md) |
 
 The crates of the core, their ranks and the check that rejects a cycle are in
 [building blocks](building-blocks.md).

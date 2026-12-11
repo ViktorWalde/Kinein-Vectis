@@ -36,7 +36,7 @@ of these; the core puts the direction of the dependencies where a mistake fails 
 3. **A restricted crate.** `sys-process`, which creates processes, may be a dependency only of
    `launch`.
 4. **Inside a crate**, Clippy rejects a call to a system function outside its place; the first
-   list is process creation ([static analysis](../engineering/static-analysis-and-supply-chain.md)).
+   list is process creation ([static analysis](../engineering/static-analysis.md)).
 
 Items 2 and 3 are one check, not yet written, with mutants that must fail it: a cycle through a
 dev-dependency, an edge going up, an edge within one rank, and `sys-process` used by another crate.
@@ -165,10 +165,12 @@ crates/<crate>/src/lib.rs     the public API: the only items other crates reach
 crates/<crate>/src/           the implementation; unit tests in a `#[cfg(test)]` module
 crates/<crate>/tests/         the integration tests of the crate's public API
 extensions/<crate>/<ext>/     an extension of <crate>, a crate with the same layout
+tools/<tool>/                 a tool of the project written in Rust, such as the gate of file roles
 ```
 
 The package is `kinein-<crate>` and the library `kinein_<crate>`; `sys-process` is
-`kinein-sys-process`.
+`kinein-sys-process`. A tool is the package `kinein-tool-<tool>`, with rank 90: above `app`, so no
+crate of the product can depend on it.
 
 ## What enforces each rule
 

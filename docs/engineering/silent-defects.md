@@ -73,7 +73,7 @@ flowchart LR
 
 | ID | Defect | Why the compiler accepts it | Defense | Enforced by |
 | --- | --- | --- | --- | --- |
-| SD-11 | Undefined behavior in `unsafe` or in C | Inside `unsafe` the programmer upholds the invariants; the C runtime of tree-sitter is not Rust ([threat model](../architecture/threat-model.md)) | No `unsafe` in the project's own crates (NFR-QUA-05), and Miri on a crate an ADR names. The `unsafe` code of the dependencies and the C of tree-sitter remain: read at adoption, reached by a fuzz target per input, run under the sanitizer | `forbid(unsafe_code)`; the [dependency policy](static-analysis-and-supply-chain.md#the-dependency-policy); the nightly job ([static analysis](static-analysis-and-supply-chain.md#the-checks-that-need-a-nightly-toolchain)) |
+| SD-11 | Undefined behavior in `unsafe` or in C | Inside `unsafe` the programmer upholds the invariants; the C runtime of tree-sitter is not Rust ([threat model](../architecture/threat-model.md)) | No `unsafe` in the project's own crates (NFR-QUA-05), and Miri on a crate an ADR names. The `unsafe` code of the dependencies and the C of tree-sitter remain: read at adoption, reached by a fuzz target per input, run under the sanitizer | `forbid(unsafe_code)`; the [dependency policy](supply-chain.md#the-dependency-policy); the nightly job ([test strategy](test-strategy.md#the-checks-that-need-a-nightly-toolchain)) |
 
 The quotations were read on 2026-12-05: the Reference and the Nomicon on their `master` sources,
 the standard library on the documentation of std 1.100.1.

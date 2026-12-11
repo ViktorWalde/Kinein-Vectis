@@ -3,7 +3,7 @@
 Owner: the Rust rules of the project, the comment standard, the form of a suppression and what
 enforces each rule. The defects the compiler accepts, and the defense of each one, are in
 [silent defects](silent-defects.md); how Clippy and rustfmt run is in
-[static analysis](static-analysis-and-supply-chain.md).
+[static analysis](static-analysis.md).
 
 State on 2026-12-10: no crate exists. `.cargo/config.toml`, `clippy.toml` and `rustfmt.toml` are
 in the repository and are the truth for what they hold ([rule 2](../README.md#rules-of-this-tree)).
@@ -19,7 +19,7 @@ a test, an `#[allow]` and a `println!` each fail `cargo clippy` with status 101.
 | --- | --- | --- |
 | Lint levels of rustc and Clippy | `[workspace.lints]` of the root `Cargo.toml`; each member declares `[lints] workspace = true` | The compiler and Clippy, in every build and in the CI |
 | Warnings fail the build | `build.warnings = "deny"` in the `.cargo/config.toml` of the repository | Cargo, locally and in the CI alike |
-| Thresholds and disallowed methods | `clippy.toml` at the root, and one in the crate a list allows ([static analysis](static-analysis-and-supply-chain.md#clippy)) | Clippy |
+| Thresholds and disallowed methods | `clippy.toml` at the root, and one in the crate a list allows ([static analysis](static-analysis.md#clippy)) | Clippy |
 | Layout of the code | `rustfmt.toml` at the root: the edition and the style edition, every other option at its default | `cargo fmt --check`, in the CI |
 | Dependency direction and restricted crates | The manifests and the rank of each crate | The check of the crate graph ([building blocks](../architecture/building-blocks.md#what-enforces-each-rule)) |
 | The fields of the header of a Rust file | This page, C6; their meaning in [file roles](../architecture/file-roles.md#what-each-file-declares) | The gate of file roles, when it is written |
@@ -39,7 +39,7 @@ a test, an `#[allow]` and a `println!` each fail `cargo clippy` with status 101.
 | Tool, group or lint | Level | Reason |
 | --- | --- | --- |
 | `unsafe_code`, a lint of rustc | `forbid` | NFR-QUA-05: `forbid` "can not be overridden to be anything lower than an error", short of `--cap-lints` ([forbid][forbid]). A crate an ADR names cannot lower a `forbid` it inherits, so how it states its own level is decided with that ADR (P08, P17) |
-| `clippy::disallowed_methods` | `forbid` | A function in its place ([static analysis](static-analysis-and-supply-chain.md#clippy)): `forbid` "forbids changing the lint level afterwards" ([lint check attributes][expect]), so no crate turns the list off with an `#[expect]` |
+| `clippy::disallowed_methods` | `forbid` | A function in its place ([static analysis](static-analysis.md#clippy)): `forbid` "forbids changing the lint level afterwards" ([lint check attributes][expect]), so no crate turns the list off with an `#[expect]` |
 | `clippy::all`: correctness, suspicious, style, complexity, perf | `deny`, priority -1 | The groups Clippy enables by default ([groups][clippy-groups]) |
 | `clippy::pedantic` | `warn`, priority -1; denied by `build.warnings` | "lints which are rather strict or have occasional false positives": one of them is turned off in the manifest only with its reason |
 | `clippy::nursery` | `allow` | "new lints that are still under development" |
@@ -69,6 +69,14 @@ measured on the first crate. One restriction lint at `deny` keeps a form, not a 
 ([file roles](../architecture/file-roles.md#the-three-roles)). Measured on 2026-12-11 with Clippy
 0.1.100: on a folder with `mod.rs` it reports nothing, and `mod_module_files`, its opposite,
 reports "`mod.rs` files are not allowed".
+
+**A glob import** (`use path::*`) is rejected outside a test module, so the gate of file roles
+reads every use by name ([file roles](../architecture/file-roles.md#what-enforces-each-rule)).
+`clippy::wildcard_imports` is in the pedantic group, and `warn-on-all-wildcard-imports = true` in
+`clippy.toml` removes its exception for a module named `prelude`. Measured on 2026-12-11 with
+Clippy 0.1.100: with only the pedantic group at `warn`, `use super::a::*` warns; without the key,
+`use crate::prelude::*` passes, and with it, it warns, and so does `pub use super::a::*`;
+`use super::*` inside `#[cfg(test)]` warns in neither case.
 
 **The complexity of a function** is P18: Clippy states that `cognitive_complexity` does not measure
 what its name says, and keeps it in the restriction group "so as to not mislead users into using

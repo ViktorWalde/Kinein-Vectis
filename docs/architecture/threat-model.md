@@ -110,8 +110,8 @@ flowchart LR
 | Threat | STRIDE | Defense | Owner |
 | --- | --- | --- | --- |
 | A memory defect of the IDE, reached by hostile input | E | No `unsafe` in the project's own crates (NFR-QUA-05); a fuzz target per input | [silent defects](../engineering/silent-defects.md), [failures](failures.md) |
-| A dependency runs code on the machine that builds the IDE: its build script ([build scripts](https://doc.rust-lang.org/cargo/reference/build-scripts.html)) or its procedural macros: "Procedural macros run during compilation, and thus have the same resources that the compiler has" ([procedural macros](https://doc.rust-lang.org/reference/procedural-macros.html)) | E | A new dependency only with the maintainer's approval, after reading what it runs at build time; versions and checksums pinned by `Cargo.lock` | [supply chain](../engineering/static-analysis-and-supply-chain.md) |
-| A dependency or an action changes upstream | T | Pinned versions and checksums, actions pinned by commit, a read-only token | [supply chain](../engineering/static-analysis-and-supply-chain.md), [gates](../engineering/gates.md) |
+| A dependency runs code on the machine that builds the IDE: its build script ([build scripts](https://doc.rust-lang.org/cargo/reference/build-scripts.html)) or its procedural macros: "Procedural macros run during compilation, and thus have the same resources that the compiler has" ([procedural macros](https://doc.rust-lang.org/reference/procedural-macros.html)) | E | A new dependency only with the maintainer's approval, after reading what it runs at build time; versions and checksums pinned by `Cargo.lock` | [supply chain](../engineering/supply-chain.md) |
+| A dependency or an action changes upstream | T | Pinned versions and checksums, actions pinned by commit, a read-only token | [supply chain](../engineering/supply-chain.md), [gates](../engineering/gates.md) |
 
 ## Accepted risks
 
