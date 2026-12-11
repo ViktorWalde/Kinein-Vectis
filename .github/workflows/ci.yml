@@ -37,3 +37,54 @@ jobs:
 
       - name: Workflows
         run: actionlint
+
+  format-and-lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    container:
+      image: ghcr.io/viktorwalde/kinein-vectis-toolchain@sha256:b707e1f89e9da31409574a999c1aa42b18df8a269a8de03c93bd6e970eabaa8d
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Format
+        run: cargo fmt --all --check
+
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets --locked
+
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    container:
+      image: ghcr.io/viktorwalde/kinein-vectis-toolchain@sha256:b707e1f89e9da31409574a999c1aa42b18df8a269a8de03c93bd6e970eabaa8d
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Tests in debug
+        run: cargo test --workspace --locked
+
+      - name: Tests in release
+        run: cargo test --workspace --locked --release
+
+  dependency-graph:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    container:
+      image: ghcr.io/viktorwalde/kinein-vectis-toolchain@sha256:b707e1f89e9da31409574a999c1aa42b18df8a269a8de03c93bd6e970eabaa8d
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Licenses, advisories, bans and sources
+        run: cargo deny check

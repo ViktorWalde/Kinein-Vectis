@@ -5,12 +5,10 @@ hardening of the binaries and the development box. The lint levels are in the
 [code standard](code-standard.md); the tools that check the code, in
 [static analysis](static-analysis.md), and its dependencies, in [supply chain](supply-chain.md).
 
-State on 2026-12-10: `rust-toolchain.toml` and `.cargo/config.toml` are in the repository and are
-the truth for what they hold ([rule 2](../README.md#rules-of-this-tree)). No workspace exists:
-Cargo reads none without a member, and `cargo clippy` there exits with status 101 (measured on
-2026-12-10 with Cargo 1.100.1). So `Cargo.toml` and `Cargo.lock` enter with the first crate, and
-what follows for them, and for the profiles, is the **proposal** they take, for the maintainer's
-approval with the workspace.
+State on 2026-12-11: `rust-toolchain.toml`, `.cargo/config.toml`, the root `Cargo.toml` and
+`Cargo.lock` are in the repository and are the truth for what they hold
+([rule 2](../README.md#rules-of-this-tree)). The profiles keep the defaults of Cargo until P08 is
+decided, so the table of [the profiles](#the-profiles) is a **proposal**.
 
 ## The toolchain
 
@@ -56,11 +54,14 @@ flowchart TD
   ([directories](../architecture/building-blocks.md#the-directories)).
   In a virtual workspace the resolver "should be specified in the [workspace] table"
   ([resolver][resolver]): `resolver = "3"`.
-- **`[workspace.package]`** holds the edition, 2024 ("By default cargo new creates a manifest with
-  the 2024 edition currently", [manifest][manifest]), `rust-version`, `license = "AGPL-3.0-only"`
-  ([constraints](../product/constraints.md#technical-constraints)) and `publish = false`: no crate
-  of the workspace is published, and the check of the dependency graph needs the flag
-  ([supply chain](supply-chain.md#the-check-of-the-dependency-graph)).
+- **`[workspace.package]`** holds `version = "0.0.0"`, the edition, 2024 ("By default cargo new
+  creates a manifest with the 2024 edition currently", [manifest][manifest]), `rust-version`,
+  `license = "AGPL-3.0-only"` ([constraints](../product/constraints.md#technical-constraints)) and
+  `publish = false`: no crate of the workspace is published, and the check of the dependency
+  graph needs the flag ([supply chain](supply-chain.md#the-check-of-the-dependency-graph)). The
+  version is set so that the flag is what keeps a member out of the check: a member with neither
+  a version nor `publish` is unpublishable for Cargo (`"publish": []` in `cargo metadata`), and the
+  check passes without the flag (measured on 2026-12-11 with Cargo 1.100.1 and cargo-deny 0.22.3).
 - **`[workspace.dependencies]`** holds the one version of each dependency; a member names it with
   `workspace = true`.
 - **`[workspace.lints]`** holds the levels of the [code standard](code-standard.md#lint-levels).
@@ -157,7 +158,8 @@ runs is part of the adoption of the dependency
 
 - That `tools/links.py` computes every anchor as GitHub does; it resolves every anchor this
   repository links to.
-- The profiles and the hardening: no workspace exists, so no binary of the project has been built.
+- The profiles and the hardening: the workspace has no binary target, so no binary of the project
+  has been built.
 - The flags the build script of the `tree-sitter` crate passes to the C compiler.
 - The cost of `overflow-checks = true` in release.
 

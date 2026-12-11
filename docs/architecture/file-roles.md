@@ -8,8 +8,9 @@ rule. Which crates exist, who may use whom and where an extension lives are in
 
 State: the three roles were approved by the maintainer on 2026-11-23; the declaration, the
 criticality, the diagram of each responsibility and the review criteria by the maintainer's
-decision of 2026-12-11. No crate exists yet, and the gate of file roles is not written: it enters
-with the second crate ([what enforces each rule](#what-enforces-each-rule)).
+decision of 2026-12-11. `base` is the one crate ([base](../crates/base.md)), and the gate of file
+roles is not written: it enters with the second crate
+([what enforces each rule](#what-enforces-each-rule)).
 
 ## The problem, before the solution
 

@@ -1,0 +1,19 @@
+# The manifest of base, the vocabulary of the core: rank 0, no dependency but std.
+#
+# Documented in: docs/crates/base.md
+
+[package]
+name = "kinein-base"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# The rank of the crate: a dependency goes only to a lower rank
+# (docs/architecture/building-blocks.md, section "The mechanism").
+[package.metadata.kinein]
+rank = 0
+
+[lints]
+workspace = true

@@ -51,7 +51,7 @@ State on 2026-12-05: no test exists. Each layer below is born with the first cod
 | Crash | `kill -9` on each process, with the loss measured (NFR-DUR-01) and no orphan left | The binaries as children | |
 | Hostile project | Zero marks of a hostile workspace without trust (NFR-SEC-01) | Integration, through the launcher | [Hostile project](../architecture/processes-and-trust.md#the-hostile-project) |
 | Fuzz, Miri, sanitizer | Undefined behavior and crashes on external input | The nightly job | [Below](#the-checks-that-need-a-nightly-toolchain) |
-| Mutation | Code that no test fails on | The whole workspace | `cargo mutants --workspace`, in the toolchain image (the maintainer's decision of 2026-12-10) |
+| Mutation | Code that no test fails on | The whole workspace | `CARGO_BUILD_WARNINGS=warn cargo mutants --workspace`, in the toolchain image (the maintainer's decision of 2026-12-10). A mutant often leaves a variable unused, and `build.warnings = "deny"` would make it unviable: measured on 2026-12-11 with cargo-mutants 27.1.0 on `base`, the mutant of `Display::fmt` is unviable without the variable and caught with it |
 | Build | The hardening of the binary that was built | The release binary | [Toolchain and build](toolchain-and-build.md#the-hardening) |
 
 ## The checks that need a nightly toolchain

@@ -6,7 +6,8 @@ The files inside a crate are in [file roles](file-roles.md); the processes and w
 are in [context](context.md).
 
 State: the decomposition into these modules was approved by the maintainer on 2026-11-25; its
-form as crates of a Cargo workspace waits for the maintainer's review. No crate exists yet. The
+form as crates of a Cargo workspace waits for the maintainer's review. `base` is the one crate
+that exists ([base](../crates/base.md)). The
 inside of `rt` and of `protocol` waits for P07 and P04; this page fixes only their boundary.
 
 ## The problem, before the solution
@@ -26,7 +27,7 @@ of these; the core puts the direction of the dependencies where a mistake fails 
 2. **The Cargo graph alone is not enough.** "Usually the resolver does not allow cycles in the
    graph, but it does allow them for dev-dependencies" ([Resolver][resolver]). So each crate
    declares a **rank**, an integer, in its manifest as `rank` under `[package.metadata.kinein]`
-   (**proposal**, for the maintainer's approval with the workspace). `[package.metadata]` "is
+   (the maintainer's decision of 2026-12-11). `[package.metadata]` "is
    completely ignored by Cargo and will not be warned about" ([manifest][manifest]): with
    `rank = 0` there, `cargo check` gives no warning and `cargo metadata` reports
    `{"kinein": {"rank": 0}}` (measured on 2026-12-11 with Cargo 1.100.1). A check over

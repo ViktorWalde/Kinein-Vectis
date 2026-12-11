@@ -75,12 +75,12 @@ flowchart LR
     M4 --> M5["5. workspace,<br/>then the rest of N0"]
 ```
 
-1. The Cargo workspace and `base`, which uses only `std`, so it waits for no dependency. It waits
-   for three approvals, all in the manifests it creates: the
-   [lint levels](code-standard.md#lint-levels); item 1 of P08, `unsafe_code` forbidden, which
-   M1-2 checks; and the key of the rank
-   ([building blocks](../architecture/building-blocks.md#the-mechanism)). The profiles of P08
-   enter with it, or keep the defaults of Cargo until P08 is decided.
+1. The Cargo workspace and `base`, which uses only `std`, so it waits for no dependency. The
+   three approvals it waited for, all in the manifests it creates, are the maintainer's decision
+   of 2026-12-11: the [lint levels](code-standard.md#lint-levels); item 1 of P08, `unsafe_code`
+   forbidden, which M1-2 checks; and the key of the rank
+   ([building blocks](../architecture/building-blocks.md#the-mechanism)). The profiles keep the
+   defaults of Cargo until P08 is decided.
 2. `sys-fs` and `codec`. `codec` needs its JSON crate (P10); it is the first parser of external
    input, so the nightly job enters with it, with its first fuzz target. `sys-fs` opens with
    `O_NOFOLLOW`, a flag that comes with P17

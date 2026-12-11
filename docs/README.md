@@ -17,7 +17,7 @@ of the ACM* 15(12), 1972). A change of a decision therefore changes one file.
 | 2. Constraints | [product/constraints.md](product/constraints.md) |
 | 3. Context and scope | [architecture/context.md](architecture/context.md) |
 | 4. Solution strategy | [decisions/](decisions/), ADR-0001 and ADR-0002 |
-| 5. Building block view | [architecture/building-blocks.md](architecture/building-blocks.md), [architecture/file-roles.md](architecture/file-roles.md), and `crates/<crate>.md` for each crate, from its first code |
+| 5. Building block view | [architecture/building-blocks.md](architecture/building-blocks.md), [architecture/file-roles.md](architecture/file-roles.md), and `crates/<crate>.md` for each crate, from its first code: [crates/base.md](crates/base.md) |
 | 6. Runtime view | [architecture/execution.md](architecture/execution.md) and the state machine in each owner |
 | 7. Deployment view | [architecture/context.md](architecture/context.md), [architecture/persistence.md](architecture/persistence.md) |
 | 8. Crosscutting concepts | the rest of [architecture/](architecture/); the user interface in [frontend/](frontend/); development in [engineering/](engineering/) |

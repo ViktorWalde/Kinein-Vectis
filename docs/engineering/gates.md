@@ -5,8 +5,9 @@ and the record of each gate's measurement. What each tool checks is in
 [static analysis](static-analysis.md) and [supply chain](supply-chain.md); what each test proves,
 in the [test strategy](test-strategy.md).
 
-State on 2026-12-10: the CI runs the job Documents and workflows, and no gate of the project
-exists. Each other job of the CI below enters with the trigger it names, not before.
+State on 2026-12-11: the CI runs the jobs Documents and workflows, Format and lint, Tests and
+Dependency graph, and no gate of the project exists. Each other job of the CI below enters with the
+trigger it names, not before.
 
 ## The order
 
