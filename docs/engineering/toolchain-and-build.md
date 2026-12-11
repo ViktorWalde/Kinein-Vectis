@@ -2,8 +2,8 @@
 
 Owner: the toolchain pinned in the repository, the Cargo workspace, the build profiles, the
 hardening of the binaries and the development box. The lint levels are in the
-[code standard](code-standard.md); the tools that check the code and its dependencies, in
-[static analysis](static-analysis-and-supply-chain.md).
+[code standard](code-standard.md); the tools that check the code, in
+[static analysis](static-analysis.md), and its dependencies, in [supply chain](supply-chain.md).
 
 State on 2026-12-10: `rust-toolchain.toml` and `.cargo/config.toml` are in the repository and are
 the truth for what they hold ([rule 2](../README.md#rules-of-this-tree)). No workspace exists:
@@ -36,7 +36,7 @@ approval with the workspace.
   nightly release channel" ([E0554][e0554]), and "Specifying options with -Z is only available on
   nightly" ([-Z][rustc-z]). A second toolchain, `nightly-2026-12-09`, serves only the checks
   that need it and never builds the product (the maintainer's decision of 2026-12-10, P09;
-  [static analysis](static-analysis-and-supply-chain.md#the-checks-that-need-a-nightly-toolchain)).
+  [test strategy](test-strategy.md#the-checks-that-need-a-nightly-toolchain)).
   The toolchain image holds it and names it in `VECTIS_NIGHTLY`, so a check runs
   `cargo +"$VECTIS_NIGHTLY"`; a new date is a new image, as a new stable version is.
 
@@ -52,14 +52,15 @@ flowchart TD
 ```
 
 - **A virtual workspace at the root**, with the members in `crates/` and, from the first
-  extension, in `extensions/` ([directories](../architecture/building-blocks.md#the-directories)).
+  extension, in `extensions/`, and the tools of the project written in Rust in `tools/`
+  ([directories](../architecture/building-blocks.md#the-directories)).
   In a virtual workspace the resolver "should be specified in the [workspace] table"
   ([resolver][resolver]): `resolver = "3"`.
 - **`[workspace.package]`** holds the edition, 2024 ("By default cargo new creates a manifest with
   the 2024 edition currently", [manifest][manifest]), `rust-version`, `license = "AGPL-3.0-only"`
   ([constraints](../product/constraints.md#technical-constraints)) and `publish = false`: no crate
   of the workspace is published, and the check of the dependency graph needs the flag
-  ([static analysis](static-analysis-and-supply-chain.md#the-check-of-the-dependency-graph)).
+  ([supply chain](supply-chain.md#the-check-of-the-dependency-graph)).
 - **`[workspace.dependencies]`** holds the one version of each dependency; a member names it with
   `workspace = true`.
 - **`[workspace.lints]`** holds the levels of the [code standard](code-standard.md#lint-levels).
@@ -108,7 +109,7 @@ project's own crates (NFR-QUA-05): the `unsafe` code of the dependencies and the
 tree-sitter stay exposed. A rustc flag would not reach that C, which the build script of its crate
 compiles with the flags it chooses. Their defense is the reading at adoption, fuzzing and the
 sanitizer
-([static analysis](static-analysis-and-supply-chain.md#the-checks-that-need-a-nightly-toolchain)).
+([test strategy](test-strategy.md#the-checks-that-need-a-nightly-toolchain)).
 
 **Checked on the artifact** ([FM-17](../risks/failure-modes.md)): a test reads the ELF of the
 binary its own run built and fails when the type of a position-independent executable, the
@@ -150,7 +151,7 @@ workspace with one member; `tools/links.py` finds no broken link in the reposito
 A build script or a procedural macro of a dependency runs on the machine that builds the IDE
 ([threat model](../architecture/threat-model.md#the-build-and-the-shipped-binary)). Reading what it
 runs is part of the adoption of the dependency
-([supply chain](static-analysis-and-supply-chain.md#the-dependency-policy)).
+([supply chain](supply-chain.md#the-dependency-policy)).
 
 ## NOT VERIFIED
 

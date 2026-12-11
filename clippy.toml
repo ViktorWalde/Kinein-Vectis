@@ -1,9 +1,13 @@
 # The Clippy configuration of every crate that has no clippy.toml of its own.
 #
-# Documented in: docs/engineering/static-analysis-and-supply-chain.md, section "Clippy"
+# Documented in: docs/engineering/static-analysis.md, section "Clippy"
 #
 # A list of disallowed_methods enters only with its effectiveness measured
 # (docs/engineering/gates.md, section "The method").
 
 # unwrap_used is denied outside tests (docs/engineering/code-standard.md, section "Lint levels").
 allow-unwrap-in-tests = true
+
+# A glob import is denied outside tests, a prelude included, so the gate of file roles reads every
+# use by name (docs/engineering/code-standard.md, section "Lint levels").
+warn-on-all-wildcard-imports = true

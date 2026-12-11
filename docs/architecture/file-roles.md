@@ -8,7 +8,8 @@ rule. Which crates exist, who may use whom and where an extension lives are in
 
 State: the three roles were approved by the maintainer on 2026-11-23; the declaration, the
 criticality, the diagram of each responsibility and the review criteria by the maintainer's
-decision of 2026-12-11. No crate exists yet, and the gate of file roles is not written.
+decision of 2026-12-11. No crate exists yet, and the gate of file roles is not written: it enters
+with the second crate ([what enforces each rule](#what-enforces-each-rule)).
 
 ## The problem, before the solution
 
@@ -93,8 +94,9 @@ What each level adds to the tests is P20 ([pending decisions](../risks/pending-d
 
 ## The diagrams
 
-Each crate is described in the document its files name in `Documented in:`, in a section
-`## Files of <crate>`. Every responsibility has its diagram:
+Each crate has a document of its own, `docs/crates/<crate>.md`, born with the first code of the
+crate (the maintainer's decision of 2026-12-11). It holds the diagrams of the crate, and every
+responsibility has its diagram:
 
 - **The file graph of the crate:** a `flowchart TD` with one node per file, labeled with its path,
   its `Responsibility:` sentence and its criticality, and one edge `A --> B` for each file A that
@@ -103,7 +105,14 @@ Each crate is described in the document its files name in `Documented in:`, in a
   the files it commands, with the order of the calls and what each one returns.
 - **The item graph of every specialist:** a `flowchart LR` with one node per item (function, type,
   trait, `impl`, constant) and one edge for each use between items.
-- **A fixed subset of Mermaid,** so the gate reads the diagrams as structure: a node is
+- **The gate writes the file graph and the item graphs** from the code, each between the lines
+  `<!-- generated: <name> -->` and `<!-- end generated -->`, and nobody edits them. In the CI it
+  runs in check mode and fails on any difference, as `cargo fmt --check` does for the layout. The
+  code is the truth of the structure ([rule 2](../README.md#rules-of-this-tree)), and the generated
+  block is a view of it that cannot drift. What needs judgment is written by hand: the flows and
+  the text around the diagrams.
+- **A fixed subset of Mermaid,** so the gate reads the flows and writes the graphs as structure: a
+  node is
   `id["label"]`, with the parts of a label separated by `<br/>`; an edge is `-->`; a participant
   is `participant id as label`.
 
@@ -114,7 +123,7 @@ flowchart LR
     C["created<br/>declared in the header"] --> V["validated<br/>review, by the criteria below"]
     V --> T["tested<br/>the tests that prove it"]
     T --> A["approved<br/>the merge by the maintainer"]
-    C -. "same pull request" .-> D["node and diagram<br/>in the owning document"]
+    C -. "same pull request" .-> D["graphs regenerated,<br/>flow written,<br/>in docs/crates"]
     D --> A
 ```
 
@@ -151,16 +160,22 @@ decides meaning ([FM-15](../risks/failure-modes.md)).
 | --- | --- | --- |
 | Every `.rs` file has `Responsibility:`, `Role:`, `Commanded by:`, `Criticality:` and `Documented in:` | The gate of file roles | Approved, to be written |
 | No cycle between files; no file uses the file that commands it or one above that; `Commanded by:` names a file that uses it | The same gate | Same |
-| The file graph equals the real uses between the files, and each node repeats the sentence and the criticality of the header | The same gate | Same |
-| The participants of a flow are the files the orchestrator or coordinator uses; the item graph of a specialist equals its items and their uses | The same gate | Same |
+| The file graph equals the real uses between the files, each node repeats the sentence and the criticality of the header, and the item graph of a specialist equals its items and their uses | The same gate writes both graphs; in check mode it fails on a difference | Same |
+| The participants of a flow are the files the orchestrator or coordinator uses | The same gate | Same |
 | The comment of an extension's registration repeats the criticality of its header | The same gate | Same |
 | The order and the returns of a flow match the code | Review | |
 | One responsibility per specialist | Review, by the criteria above | |
 
 The gate parses the Rust source and the Mermaid blocks; it never searches text (FM-15). A use is a
-`use` item or a path in the code, such as `crate::clock::now()`. It enters the CI by the method of
-[gates](../engineering/gates.md#the-method), and its corpus holds the hard forms: a `use` inside a
-function, a `pub use`, `use super::*`, a path with no `use`, a `#[cfg(test)]` module and a path
-inside a macro. Which parser it uses is decided with its corpus.
+`use` item or a path in the code, such as `crate::clock::now()`. It is a crate of the workspace,
+`tools/file-roles/` ([directories](building-blocks.md#the-directories)), and it enters the CI by
+the method of [gates](../engineering/gates.md#the-method) with the second crate, after milestone 1,
+together with the check of the crate graph; it then runs over `base` too. Its corpus holds the
+hard forms: a `use` inside a function, a `pub use`, `use super::*`, a path with no `use`, a
+`#[cfg(test)]` module and a path inside a macro. A glob import outside a test module never reaches
+it: Clippy rejects it ([code standard](../engineering/code-standard.md#lint-levels)). The glob of
+a test module, `use super::*`, brings the items and the imports of its own file, which are all
+named, so the gate resolves it by reading that file. Which parser it uses is P22, decided with its
+corpus ([pending decisions](../risks/pending-decisions.md)).
 
 [kernel-style]: https://github.com/torvalds/linux/blob/master/Documentation/process/coding-style.rst

@@ -50,7 +50,7 @@ flowchart LR
 in `sys-process`, which only `launch` may depend on
 ([building blocks](building-blocks.md#what-enforces-each-rule)). A lint sees only the project's own
 code: a dependency that creates processes is refused, or its use goes through the launcher
-([supply chain](../engineering/static-analysis-and-supply-chain.md)).
+([supply chain](../engineering/supply-chain.md)).
 
 ## The restricted mode
 

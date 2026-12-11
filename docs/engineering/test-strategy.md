@@ -1,7 +1,8 @@
 # Test strategy
 
-Owner: the rules every test follows, the test layers, the acceptance against the reference IDEs,
-the complexity test and the method of the performance measurements. The limits are in the
+Owner: the rules every test follows, the test layers, the checks that need a nightly toolchain,
+the acceptance against the reference IDEs, the complexity test and the method of the performance
+measurements. The limits are in the
 [quality requirements](../requirements/quality.md); the gates that run the tests, in
 [gates](gates.md).
 
@@ -49,9 +50,22 @@ State on 2026-12-05: no test exists. Each layer below is born with the first cod
 | Panic | A panic in any thread ends the core (E5) | The core binary as a child: "The rustc test harness currently requires unwind behavior" ([profiles][profiles]) | P08 |
 | Crash | `kill -9` on each process, with the loss measured (NFR-DUR-01) and no orphan left | The binaries as children | |
 | Hostile project | Zero marks of a hostile workspace without trust (NFR-SEC-01) | Integration, through the launcher | [Hostile project](../architecture/processes-and-trust.md#the-hostile-project) |
-| Fuzz, Miri, sanitizer | Undefined behavior and crashes on external input | The nightly job | [Static analysis](static-analysis-and-supply-chain.md#the-checks-that-need-a-nightly-toolchain) |
+| Fuzz, Miri, sanitizer | Undefined behavior and crashes on external input | The nightly job | [Below](#the-checks-that-need-a-nightly-toolchain) |
 | Mutation | Code that no test fails on | The whole workspace | `cargo mutants --workspace`, in the toolchain image (the maintainer's decision of 2026-12-10) |
 | Build | The hardening of the binary that was built | The release binary | [Toolchain and build](toolchain-and-build.md#the-hardening) |
+
+## The checks that need a nightly toolchain
+
+They run in a CI job of their own on `$VECTIS_NIGHTLY`, the nightly toolchain of the image
+([toolchain and build](toolchain-and-build.md#the-toolchain)), and never build the product (the
+maintainer's decision of 2026-12-10, P09; NFR-QUA-04). The job enters with the first `unsafe`
+block or the first parser of external input, whichever comes first.
+
+| Check | What it finds | Where it runs |
+| --- | --- | --- |
+| Miri | "an Undefined Behavior detection tool for Rust", which can "detect unsafe code that fails to uphold its safety requirements" ([Miri][miri]) | The tests of each crate with `unsafe` (P08, P17), with the sysroot built in the image (`MIRI_SYSROOT`), so a run needs no network. It cannot follow C code: the program "has no access to most platform-specific APIs or FFI" |
+| AddressSanitizer | Memory errors at run time, `-Zsanitizer=address`, supported on `x86_64-unknown-linux-gnu` ([sanitizer][sanitizer]) | The fuzz targets, including the one over tree-sitter, whose C runtime Miri cannot run |
+| Fuzzing | Crashes and broken invariants on input the fuzzer mutates, with `cargo-fuzz`. It runs with `--target x86_64-unknown-linux-gnu`: its musl binary defaults to its own target, where the sanitizer fails with "sanitizer is incompatible with statically linked libc" (measured on 2026-12-10) | One target per parser of external input ([threat model](../architecture/threat-model.md#the-workspace-and-the-core)): the messages of the contract, the content of a file, the output of each tool, the use of tree-sitter. The corpus is versioned; the CI runs a short round |
 
 ## Acceptance against the reference IDE
 
@@ -102,9 +116,14 @@ flowchart LR
 - How Slint lets a test inject a key and time the frame it produces: needed for key to frame.
 - Which call reads the CPU time of the work measured: `std` has no such call, so it depends on P17.
 - The batch size that makes a flakiness measurement meaningful.
+- Whether AddressSanitizer instruments the C runtime of tree-sitter when its build script compiles
+  it: that depends on the flags the build script passes.
+- How long a fuzzing round in the CI must run to find anything: measured with the first target.
 
 [book]: https://doc.rust-lang.org/book/ch11-02-running-tests.html
 [set-var]: https://doc.rust-lang.org/std/env/fn.set_var.html
 [unsafe-2024]: https://doc.rust-lang.org/edition-guide/rust-2024/newly-unsafe-functions.html
 [bin-exe]: https://doc.rust-lang.org/cargo/reference/environment-variables.html#environment-variables-cargo-sets-for-crates
 [profiles]: https://doc.rust-lang.org/cargo/reference/profiles.html#panic
+[miri]: https://github.com/rust-lang/miri/blob/master/README.md
+[sanitizer]: https://doc.rust-lang.org/beta/unstable-book/compiler-flags/sanitizer.html

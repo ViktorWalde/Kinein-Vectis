@@ -13,8 +13,8 @@ technical choices are in the [decisions](../decisions/).
 | Platform | Linux x86_64 only; another platform enters by a decision of its own, with a CI job of its own | NFR-PORT-01 |
 | Network | The core listens on no socket and starts no connection without a gesture of the person | NFR-SEC-03, NFR-PRIV-01 |
 | License of the project | The project's own software is `AGPL-3.0-only`; its original documentation is `CC-BY-SA-4.0` | [NOTICE](../../NOTICE) |
-| License of a dependency | It allows the distribution of the whole under `AGPL-3.0-only`, and it is checked before adoption | [supply chain](../engineering/static-analysis-and-supply-chain.md) |
-| New dependency | Enters only with the maintainer's approval | [supply chain](../engineering/static-analysis-and-supply-chain.md) |
+| License of a dependency | It allows the distribution of the whole under `AGPL-3.0-only`, and it is checked before adoption | [supply chain](../engineering/supply-chain.md) |
+| New dependency | Enters only with the maintainer's approval | [supply chain](../engineering/supply-chain.md) |
 
 Slint is offered under `GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR
 LicenseRef-Slint-Software-3.0` (the `license` field of the crate `slint` 1.19.1 in the crates.io
