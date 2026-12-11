@@ -38,7 +38,7 @@ maintainer's decision of 2026-12-11):
 4. **A test for the behavior added,** a mutant for each guard added, and a test that fails without
    the fix of a defect ([test strategy](test-strategy.md#rules-of-every-test)).
 5. **No `unsafe`** outside a crate an ADR names (NFR-QUA-05), and no new dependency without the
-   checks of the [dependency policy](static-analysis-and-supply-chain.md#the-dependency-policy).
+   checks of the [dependency policy](supply-chain.md#the-dependency-policy).
 6. **Performance measured before and after** at the four sizes, when the change touches a path that
    depends on the size of a file or of the workspace
    ([performance](test-strategy.md#performance)).
@@ -85,7 +85,8 @@ flowchart LR
    input, so the nightly job enters with it, with its first fuzz target. `sys-fs` opens with
    `O_NOFOLLOW`, a flag that comes with P17
    ([persistence](../architecture/persistence.md#writing-rules)). The check of the crate graph
-   enters with the second crate ([gates](gates.md#the-ci)).
+   and the gate of file roles enter with the second crate, and the gate runs over `base` too
+   ([gates](gates.md#the-ci)).
 3. `rt` and `protocol`, designed after P04 and P07, with `app` answering only the ping and the
    initialization. The test client of the contract drives the core from the wire to the domain.
 4. `storage`, `sys-io`, `sys-process` and `launch`, with the hostile project test

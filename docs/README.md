@@ -17,7 +17,7 @@ of the ACM* 15(12), 1972). A change of a decision therefore changes one file.
 | 2. Constraints | [product/constraints.md](product/constraints.md) |
 | 3. Context and scope | [architecture/context.md](architecture/context.md) |
 | 4. Solution strategy | [decisions/](decisions/), ADR-0001 and ADR-0002 |
-| 5. Building block view | [architecture/building-blocks.md](architecture/building-blocks.md) |
+| 5. Building block view | [architecture/building-blocks.md](architecture/building-blocks.md), [architecture/file-roles.md](architecture/file-roles.md), and `crates/<crate>.md` for each crate, from its first code |
 | 6. Runtime view | [architecture/execution.md](architecture/execution.md) and the state machine in each owner |
 | 7. Deployment view | [architecture/context.md](architecture/context.md), [architecture/persistence.md](architecture/persistence.md) |
 | 8. Crosscutting concepts | the rest of [architecture/](architecture/); the user interface in [frontend/](frontend/); development in [engineering/](engineering/) |
@@ -83,8 +83,9 @@ flowchart TD
 | [engineering/code-standard.md](engineering/code-standard.md) | The Rust rules of the project, the comment standard and what enforces each rule |
 | [engineering/silent-defects.md](engineering/silent-defects.md) | The defects the Rust compiler does not reject, and the defense against each one |
 | [engineering/toolchain-and-build.md](engineering/toolchain-and-build.md) | The pinned toolchain, the Cargo workspace, the profiles, the hardening and the development box |
-| [engineering/static-analysis-and-supply-chain.md](engineering/static-analysis-and-supply-chain.md) | Clippy, rustfmt, the dependency policy and the checks that need a nightly toolchain |
-| [engineering/test-strategy.md](engineering/test-strategy.md) | The test layers, the acceptance against the reference IDEs and the performance measurements |
+| [engineering/static-analysis.md](engineering/static-analysis.md) | How Clippy and rustfmt run over the code of the project |
+| [engineering/supply-chain.md](engineering/supply-chain.md) | The policy that admits a dependency, the inventory of what comes from outside and the check of the dependency graph |
+| [engineering/test-strategy.md](engineering/test-strategy.md) | The test layers, the checks that need a nightly toolchain, the acceptance against the reference IDEs and the performance measurements |
 | [engineering/gates.md](engineering/gates.md) | The order of the gates, the CI, and how a gate proves that it works |
 | [engineering/definition-of-done.md](engineering/definition-of-done.md) | When a change or a milestone may be called done, and the scopes a pull request is built in |
 

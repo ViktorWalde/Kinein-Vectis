@@ -2,8 +2,8 @@
 
 Owner: the order in which the gates run, how a gate of the project proves that it works, the CI,
 and the record of each gate's measurement. What each tool checks is in
-[static analysis](static-analysis-and-supply-chain.md); what each test proves, in the
-[test strategy](test-strategy.md).
+[static analysis](static-analysis.md) and [supply chain](supply-chain.md); what each test proves,
+in the [test strategy](test-strategy.md).
 
 State on 2026-12-10: the CI runs the job Documents and workflows, and no gate of the project
 exists. Each other job of the CI below enters with the trigger it names, not before.
@@ -14,7 +14,7 @@ exists. Each other job of the CI below enters with the trigger it names, not bef
 flowchart LR
     FMT["rustfmt<br/>--check"] --> CLIPPY["Clippy<br/>warnings denied"]
     CLIPPY --> TEST["tests<br/>debug and release"]
-    TEST --> GRAPH["crate graph<br/>dependency graph"]
+    TEST --> GRAPH["crate graph, file roles<br/>dependency graph"]
     GRAPH --> NIGHTLY["nightly job<br/>Miri, sanitizer, fuzz"]
     NIGHTLY --> REVIEW["review"]
 ```
@@ -23,9 +23,9 @@ flowchart LR
    tests of every layer, and the check of the dependency graph (`cargo deny check`).
 2. **The gates of the project,** each one only with its effectiveness measured by the method below
    and recorded in [the record](#the-record): the check of the crate graph
-   ([building blocks](../architecture/building-blocks.md#what-enforces-each-rule)) and each list of
-   `disallowed_methods`
-   ([static analysis](static-analysis-and-supply-chain.md#clippy)).
+   ([building blocks](../architecture/building-blocks.md#what-enforces-each-rule)), the gate of
+   file roles ([file roles](../architecture/file-roles.md#what-enforces-each-rule)) and each list
+   of `disallowed_methods` ([static analysis](static-analysis.md#clippy)).
 3. **Review** reads the diff, proposes test cases and builds the corpora of the gates.
 
 A gate that reads source text instead of its structure never enters
@@ -70,8 +70,9 @@ and published by the workflow `toolchain-image`.
 | Format and lint | `cargo fmt --all --check`; `cargo clippy --workspace --all-targets --locked` | A difference of layout; a warning or a Clippy finding | The first crate |
 | Tests | `cargo test --workspace --locked`, in debug and with `--release` | A failing test; a warning | The first crate |
 | Crate graph | The check of the crate graph | An edge to an equal or higher rank; `sys-process` used by a crate other than `launch` | The second crate |
-| Dependency graph | `cargo deny check`, with `deny.toml` ([static analysis](static-analysis-and-supply-chain.md#the-check-of-the-dependency-graph)) | A refused license, advisory, crate or source | The first crate |
-| Nightly | On `$VECTIS_NIGHTLY`: `cargo miri test` and a short round of `cargo fuzz run` under AddressSanitizer ([static analysis](static-analysis-and-supply-chain.md#the-checks-that-need-a-nightly-toolchain)) | Undefined behavior; a crash | The first `unsafe` block or the first parser of external input |
+| File roles | The gate of file roles, in check mode ([file roles](../architecture/file-roles.md#what-enforces-each-rule)) | A header field missing or wrong; a cycle or a use upward between files; a generated graph that differs from the code; a flow whose participants are not the files used | The second crate |
+| Dependency graph | `cargo deny check`, with `deny.toml` ([supply chain](supply-chain.md#the-check-of-the-dependency-graph)) | A refused license, advisory, crate or source | The first crate |
+| Nightly | On `$VECTIS_NIGHTLY`: `cargo miri test` and a short round of `cargo fuzz run` under AddressSanitizer ([test strategy](test-strategy.md#the-checks-that-need-a-nightly-toolchain)) | Undefined behavior; a crash | The first `unsafe` block or the first parser of external input |
 | Sign-off | Each commit of a pull request carries `Signed-off-by` ([DCO.txt](../../DCO.txt)) | A commit without it | The first pull request of another author |
 
 **What makes a check required** is the ruleset of the default branch on GitHub, which has no
