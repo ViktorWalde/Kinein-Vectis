@@ -56,6 +56,12 @@ jobs:
       - name: Clippy
         run: cargo clippy --workspace --all-targets --locked
 
+      # Builds the product code with no test target, where a test double that only a
+      # dev-dependency turns on does not exist: a use of FakeClock in product code fails here and
+      # passes Clippy (docs/architecture/building-blocks.md, section "Ports and adapters").
+      - name: Product code without the test doubles
+        run: cargo check --workspace --locked
+
   tests:
     runs-on: ubuntu-24.04
     timeout-minutes: 20

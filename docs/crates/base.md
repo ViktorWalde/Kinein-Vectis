@@ -6,8 +6,8 @@ the crate holds, its rank and who may use it are in
 [building blocks](../architecture/building-blocks.md#the-crates); the criteria it meets, in
 [milestone 1](../engineering/definition-of-done.md#milestone-1-the-workspace-and-base).
 
-State on 2026-12-11: the crate holds the causes of an interruption and the ids. `Deadline`, the
-`Clock` port and the units of a text position enter with the rest of milestone 1. The diagrams
+State on 2026-12-11: the crate holds the causes of an interruption, the ids, the time of the core
+and the deadline. The units of a text position enter with the rest of milestone 1. The diagrams
 below are written by hand: the gate of file roles, which writes the file graph and the item graphs
 from the code, enters with the second crate
 ([what enforces each rule](../architecture/file-roles.md#what-enforces-each-rule)).
@@ -18,19 +18,37 @@ from the code, enters with the second crate
 | --- | --- | --- | --- |
 | `crates/base/src/lib.rs` | Orchestrator | The public API of base, the vocabulary with no I/O that every crate shares | degraded |
 | `crates/base/src/cause.rs` | Specialist | Why a request ends without its result, one named cause for each reason | degraded |
+| `crates/base/src/clock.rs` | Specialist | The monotonic time of the core: where it is read and how an instant is held | availability, degraded |
+| `crates/base/src/deadline.rs` | Specialist | When the time of a request runs out: a deadline at an instant, and its expiry | availability, degraded |
 | `crates/base/src/id.rs` | Specialist | The identity of a request, of a job and of a generation, each a type of its own | data |
 
-- **`lib.rs`** re-exports `Interruption`, `RequestId`, `JobId` and `Generation` and keeps its
-  modules private. Its one defect that builds and passes the tests swaps two names in a re-export:
-  measured on 2026-12-11 in a copy of the crate, `JobId as RequestId, RequestId as JobId` passes
-  the build, Clippy and every test, since the two types stay distinct, and only the name that
-  `Debug` prints is wrong. A defect that drops or merges a re-export fails the build: the type left
-  without a use is dead code, and `build.warnings = "deny"` stops it. A wrong name misleads and
-  loses nothing, hence `degraded`.
+- **`lib.rs`** re-exports `Interruption`, `Clock`, `Instant`, `SteadyClock`, `Deadline`,
+  `RequestId`, `JobId` and `Generation`, and `FakeClock` only in the tests of base and with the
+  feature `test-support`. It keeps its modules private. Its one defect that builds and passes the
+  tests swaps two names in a re-export: measured on 2026-12-11 in a copy of the crate,
+  `JobId as RequestId, RequestId as JobId` passes the build, Clippy and every test, since the two
+  types stay distinct, and only the name that `Debug` prints is wrong. Measured on 2026-12-11 in a
+  copy of the crate, a re-export dropped fails: `SteadyClock` or `Deadline` fails the build, since
+  the type left without a use is dead code and `build.warnings = "deny"` stops it; `Instant` or
+  `Clock` fails a doctest, and `FakeClock` the unit tests of `deadline.rs`, with E0432; `Instant`
+  and `Deadline` swapped fail a doctest with E0308. A wrong name misleads and loses nothing, hence
+  `degraded`.
 - **`cause.rs`** holds `Interruption`, with `DeadlineExceeded` and `RequestCancelled`: two causes,
   neither of them "stale" (E7 of [execution](../architecture/execution.md#invariants);
   [FM-19](../risks/failure-modes.md)). A wrong cause misleads the person and loses nothing, hence
   `degraded`.
+- **`clock.rs`** holds the `Clock` port, `Send + Sync`; `Instant`, a count of nanoseconds from one
+  origin per process that only this file builds; `SteadyClock`, the clock of the product; and
+  `FakeClock`, the test double, behind `cfg(any(test, feature = "test-support"))`. Why the time is
+  an instant of base, and how the double stays out of the product, is in
+  [ports and adapters](../architecture/building-blocks.md#ports-and-adapters). A clock that stops
+  never expires a deadline, so a hung tool keeps its job (E2), and a panic in it ends the core (E5),
+  hence `availability`; a clock that runs fast ends a request early with `DeadlineExceeded`, hence
+  `degraded`.
+- **`deadline.rs`** holds `Deadline`, which expires exactly at its instant, read through the
+  `Clock` port: its tests run with the `FakeClock` one tick before, at and after the instant, and
+  never sleep (M1-9; E10). A deadline that never expires leaves a hung tool on its job, hence
+  `availability`; one that expires early ends a request before its time, hence `degraded`.
 - **`id.rs`** holds `RequestId`, `JobId` and `Generation`. A `Generation` starts at `FIRST` and
   moves only to its successor, so the result of an older generation is told apart and never
   applied (E6; [FM-10](../risks/failure-modes.md)). A defect there applies a stale result to the
@@ -43,9 +61,14 @@ from the code, enters with the second crate
 flowchart TD
     lib["crates/base/src/lib.rs<br/>The public API of base, the vocabulary with no I/O that every crate shares<br/>degraded"]
     cause["crates/base/src/cause.rs<br/>Why a request ends without its result, one named cause for each reason<br/>degraded"]
+    clock["crates/base/src/clock.rs<br/>The monotonic time of the core: where it is read and how an instant is held<br/>availability, degraded"]
+    deadline["crates/base/src/deadline.rs<br/>When the time of a request runs out: a deadline at an instant, and its expiry<br/>availability, degraded"]
     id["crates/base/src/id.rs<br/>The identity of a request, of a job and of a generation, each a type of its own<br/>data"]
     lib --> cause
+    lib --> clock
+    lib --> deadline
     lib --> id
+    deadline --> clock
 ```
 
 ## The flow of lib.rs
@@ -63,6 +86,48 @@ flowchart LR
     error["impl Error for Interruption"]
     display --> interruption
     error --> interruption
+```
+
+## The item graph of clock.rs
+
+```mermaid
+flowchart LR
+    instant["Instant"]
+    checked_add["Instant::checked_add"]
+    clock["Clock"]
+    steady["SteadyClock"]
+    origin["ORIGIN"]
+    steady_now["impl Clock for SteadyClock"]
+    fake["FakeClock"]
+    fake_new["FakeClock::new"]
+    advance["FakeClock::advance"]
+    fake_default["impl Default for FakeClock"]
+    fake_now["impl Clock for FakeClock"]
+    checked_add --> instant
+    clock --> instant
+    steady_now --> clock
+    steady_now --> steady
+    steady_now --> origin
+    steady_now --> instant
+    fake --> instant
+    fake_new --> fake
+    fake_new --> instant
+    advance --> fake
+    advance --> checked_add
+    fake_default --> fake_new
+    fake_now --> clock
+    fake_now --> fake
+```
+
+## The item graph of deadline.rs
+
+```mermaid
+flowchart LR
+    deadline["Deadline"]
+    at["Deadline::at"]
+    is_expired["Deadline::is_expired"]
+    at --> deadline
+    is_expired --> deadline
 ```
 
 ## The item graph of id.rs

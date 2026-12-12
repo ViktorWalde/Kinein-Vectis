@@ -68,7 +68,7 @@ and published by the workflow `toolchain-image`.
 | Job | Runs | Fails on | Enters with |
 | --- | --- | --- | --- |
 | Documents and workflows | `markdownlint-cli2` with `.markdownlint-cli2.jsonc` (rule 6 of the [documents](../README.md#rules-of-this-tree)); `typos`; `actionlint` | A line past 100 columns or another Markdown finding; a misspelled word; an error in a workflow | The first published digest of the image |
-| Format and lint | `cargo fmt --all --check`; `cargo clippy --workspace --all-targets --locked` | A difference of layout; a warning or a Clippy finding | The first crate |
+| Format and lint | `cargo fmt --all --check`; `cargo clippy --workspace --all-targets --locked`; `cargo check --workspace --locked`, which builds no test target | A difference of layout; a warning or a Clippy finding; product code that uses a test double ([ports and adapters](../architecture/building-blocks.md#ports-and-adapters)) | The first crate; the check of the product code, with the first test double |
 | Tests | `cargo test --workspace --locked`, in debug and with `--release` | A failing test; a warning | The first crate |
 | Crate graph | The check of the crate graph | An edge to an equal or higher rank; `sys-process` used by a crate other than `launch` | The second crate |
 | File roles | The gate of file roles, in check mode ([file roles](../architecture/file-roles.md#what-enforces-each-rule)) | A header field missing or wrong; a cycle or a use upward between files; a generated graph that differs from the code; a flow whose participants are not the files used | The second crate |

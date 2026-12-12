@@ -136,7 +136,7 @@ checks, from the root of the repository:
 
 | Check | Command | Where |
 | --- | --- | --- |
-| The Cargo jobs of the [CI](gates.md#the-ci): fmt, then Clippy, the tests in debug and release, `cargo deny` and the doctests on `$VECTIS_NIGHTLY` in parallel | `tools/ci-local.sh` | The host or the box; on the host it enters the box |
+| The Cargo jobs of the [CI](gates.md#the-ci): fmt, then Clippy, `cargo check` with no test target, the tests in debug and release, `cargo deny` and the doctests on `$VECTIS_NIGHTLY` in parallel | `tools/ci-local.sh` | The host or the box; on the host it enters the box |
 | The documents and the workflows | `markdownlint-cli2 "**/*.md"`; `typos`; `actionlint` | The box |
 | The relative links and their anchors | `python3 -I -B tools/links.py` | The host or the box |
 

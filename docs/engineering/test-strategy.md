@@ -34,7 +34,8 @@ below is born with the first code it proves.
 - **A fixed defect gets a test** that fails without the fix.
 - **Flakiness is measured in batches.** A test of concurrency, of a process or of a deadline runs
   in a batch, under the load of the whole suite, before it enters; one failure in the batch is a
-  defect. The size of the batch is fixed with the first such test.
+  defect. The batch is 2,000 runs of the test binary of the crate, 16 at a time, in the debug and
+  the release profiles (the maintainer's decision of 2026-12-11).
 
 ## Layers
 
@@ -118,7 +119,8 @@ flowchart LR
 
 - How Slint lets a test inject a key and time the frame it produces: needed for key to frame.
 - Which call reads the CPU time of the work measured: `std` has no such call, so it depends on P17.
-- The batch size that makes a flakiness measurement meaningful.
+- Which rate of flakiness a batch of 2,000 runs detects: no test with a known rate of failure has
+  run in one.
 - Whether AddressSanitizer instruments the C runtime of tree-sitter when its build script compiles
   it: that depends on the flags the build script passes.
 - How long a fuzzing round in the CI must run to find anything: measured with the first target.

@@ -3,11 +3,11 @@
 #
 # Documented in: docs/engineering/toolchain-and-build.md, section "The development box"
 #
-# Order: cargo fmt --check first; then Clippy, the tests in debug, the tests in release, cargo deny
-# and the doctests on the nightly toolchain of the image in parallel, as the separate jobs of the
-# CI. Each job builds in a --target-dir of its own under a temporary directory in /tmp, removed at
-# the end on success, failure or interruption; the target/ of the repository is not touched. The
-# jobs run at nice 10.
+# Order: cargo fmt --check first; then Clippy, cargo check with no test target, the tests in debug,
+# the tests in release, cargo deny and the doctests on the nightly toolchain of the image in
+# parallel, as the separate jobs of the CI. Each job builds in a --target-dir of its own under a
+# temporary directory in /tmp, removed at the end on success, failure or interruption; the target/
+# of the repository is not touched. The jobs run at nice 10.
 #
 # Usage: tools/ci-local.sh [workspace]   (default: the repository that holds this script)
 # Outside the box, the script runs itself again inside the Distrobox named by VECTIS_BOX
@@ -46,13 +46,14 @@ if ! nice -n 10 cargo fmt --all --check; then
     exit 1
 fi
 
-names=(clippy test-debug test-release deny nightly-doc)
+names=(clippy check test-debug test-release deny nightly-doc)
 # nice runs a program, not a function, so parallel hands run_job to a child bash through
 # declare -f; ShellCheck does not see that call (https://www.shellcheck.net/wiki/SC2329).
 # shellcheck disable=SC2329
 run_job() {
     case "$1" in
         clippy) cargo clippy --workspace --all-targets --locked --target-dir "$work/clippy" ;;
+        check) cargo check --workspace --locked --target-dir "$work/check" ;;
         test-debug) cargo test --workspace --locked --target-dir "$work/debug" ;;
         test-release) cargo test --workspace --locked --release --target-dir "$work/release" ;;
         deny) cargo deny check ;;

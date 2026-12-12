@@ -15,5 +15,12 @@ publish.workspace = true
 [package.metadata.kinein]
 rank = 0
 
+# test-support turns on FakeClock, the test double of the Clock port. Only a [dev-dependencies]
+# entry turns it on: product code builds without it, so a use of the double there fails
+# cargo check --workspace --locked in the CI (docs/architecture/building-blocks.md, section
+# "Ports and adapters").
+[features]
+test-support = []
+
 [lints]
 workspace = true

@@ -11,7 +11,13 @@
 //! (docs/crates/base.md, section "The files").
 
 mod cause;
+mod clock;
+mod deadline;
 mod id;
 
 pub use cause::Interruption;
+#[cfg(any(test, feature = "test-support"))]
+pub use clock::FakeClock;
+pub use clock::{Clock, Instant, SteadyClock};
+pub use deadline::Deadline;
 pub use id::{Generation, JobId, RequestId};
