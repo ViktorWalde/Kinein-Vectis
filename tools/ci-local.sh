@@ -27,10 +27,13 @@ if [[ ! -f Cargo.toml ]]; then
 fi
 
 work=$(mktemp -d /tmp/vectis-ci.XXXXXX)
+# Only the trap on EXIT below invokes cleanup, and ShellCheck "is currently bad at figuring out
+# functions that are invoked via trap" (https://www.shellcheck.net/wiki/SC2329).
+# shellcheck disable=SC2329
 cleanup() {
-    local pids
-    pids=$(jobs -pr)
-    [[ -n "$pids" ]] && kill $pids 2>/dev/null
+    local -a pids
+    mapfile -t pids < <(jobs -pr)
+    ((${#pids[@]} > 0)) && kill "${pids[@]}" 2>/dev/null
     wait 2>/dev/null
     rm -rf "$work"
 }
@@ -44,6 +47,9 @@ if ! nice -n 10 cargo fmt --all --check; then
 fi
 
 names=(clippy test-debug test-release deny nightly-doc)
+# nice runs a program, not a function, so parallel hands run_job to a child bash through
+# declare -f; ShellCheck does not see that call (https://www.shellcheck.net/wiki/SC2329).
+# shellcheck disable=SC2329
 run_job() {
     case "$1" in
         clippy) cargo clippy --workspace --all-targets --locked --target-dir "$work/clippy" ;;
