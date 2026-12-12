@@ -82,7 +82,7 @@ flowchart LR
    ([building blocks](../architecture/building-blocks.md#the-mechanism)). The profiles keep the
    defaults of Cargo until P08 is decided.
 2. `sys-fs` and `codec`. `codec` needs its JSON crate (P10); it is the first parser of external
-   input, so the nightly job enters with it, with its first fuzz target. `sys-fs` opens with
+   input, so fuzzing joins the nightly job with it, with its first fuzz target. `sys-fs` opens with
    `O_NOFOLLOW`, a flag that comes with P17
    ([persistence](../architecture/persistence.md#writing-rules)). The check of the crate graph
    and the gate of file roles enter with the second crate, and the gate runs over `base` too

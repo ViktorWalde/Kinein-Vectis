@@ -88,3 +88,21 @@ jobs:
 
       - name: Licenses, advisories, bans and sources
         run: cargo deny check
+
+  nightly:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    container:
+      image: ghcr.io/viktorwalde/kinein-vectis-toolchain@sha256:b707e1f89e9da31409574a999c1aa42b18df8a269a8de03c93bd6e970eabaa8d
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # On stable, rustdoc ignores the error code of a compile_fail doctest; the nightly
+      # toolchain checks it (docs/engineering/test-strategy.md, section "The checks that need a
+      # nightly toolchain"). VECTIS_NIGHTLY is an ENV of the image (container/Containerfile).
+      - name: Error codes of the doctests
+        run: cargo +"$VECTIS_NIGHTLY" test --doc --workspace --locked

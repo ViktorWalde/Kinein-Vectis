@@ -5,9 +5,9 @@ and the record of each gate's measurement. What each tool checks is in
 [static analysis](static-analysis.md) and [supply chain](supply-chain.md); what each test proves,
 in the [test strategy](test-strategy.md).
 
-State on 2026-12-11: the CI runs the jobs Documents and workflows, Format and lint, Tests and
-Dependency graph, and no gate of the project exists. Each other job of the CI below enters with the
-trigger it names, not before.
+State on 2026-12-11: the CI runs the jobs Documents and workflows, Format and lint, Tests,
+Dependency graph and Nightly, which holds only the doctests, and no gate of the project exists.
+Each other job and check of the CI below enters with the trigger it names, not before.
 
 ## The order
 
@@ -16,7 +16,7 @@ flowchart LR
     FMT["rustfmt<br/>--check"] --> CLIPPY["Clippy<br/>warnings denied"]
     CLIPPY --> TEST["tests<br/>debug and release"]
     TEST --> GRAPH["crate graph, file roles<br/>dependency graph"]
-    GRAPH --> NIGHTLY["nightly job<br/>Miri, sanitizer, fuzz"]
+    GRAPH --> NIGHTLY["nightly job<br/>doctests, Miri,<br/>sanitizer, fuzz"]
     NIGHTLY --> REVIEW["review"]
 ```
 
@@ -73,7 +73,7 @@ and published by the workflow `toolchain-image`.
 | Crate graph | The check of the crate graph | An edge to an equal or higher rank; `sys-process` used by a crate other than `launch` | The second crate |
 | File roles | The gate of file roles, in check mode ([file roles](../architecture/file-roles.md#what-enforces-each-rule)) | A header field missing or wrong; a cycle or a use upward between files; a generated graph that differs from the code; a flow whose participants are not the files used | The second crate |
 | Dependency graph | `cargo deny check`, with `deny.toml` ([supply chain](supply-chain.md#the-check-of-the-dependency-graph)) | A refused license, advisory, crate or source | The first crate |
-| Nightly | On `$VECTIS_NIGHTLY`: `cargo miri test` and a short round of `cargo fuzz run` under AddressSanitizer ([test strategy](test-strategy.md#the-checks-that-need-a-nightly-toolchain)) | Undefined behavior; a crash | The first `unsafe` block or the first parser of external input |
+| Nightly | On `$VECTIS_NIGHTLY`: `cargo test --doc --workspace --locked`, `cargo miri test` and a short round of `cargo fuzz run` under AddressSanitizer ([test strategy](test-strategy.md#the-checks-that-need-a-nightly-toolchain)) | A `compile_fail` doctest stopped by an error other than the code it names; undefined behavior; a crash | Milestone 1, with the doctests; Miri and fuzz join it with the first `unsafe` block or the first parser of external input |
 | Sign-off | Each commit of a pull request carries `Signed-off-by` ([DCO.txt](../../DCO.txt)) | A commit without it | The first pull request of another author |
 
 **What makes a check required** is the ruleset of the default branch on GitHub, which has no

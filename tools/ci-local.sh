@@ -3,10 +3,11 @@
 #
 # Documented in: docs/engineering/toolchain-and-build.md, section "The development box"
 #
-# Order: cargo fmt --check first; then Clippy, the tests in debug, the tests in release and
-# cargo deny in parallel, as the separate jobs of the CI. Each job builds in a --target-dir of its
-# own under a temporary directory in /tmp, removed at the end on success, failure or interruption;
-# the target/ of the repository is not touched. The jobs run at nice 10.
+# Order: cargo fmt --check first; then Clippy, the tests in debug, the tests in release, cargo deny
+# and the doctests on the nightly toolchain of the image in parallel, as the separate jobs of the
+# CI. Each job builds in a --target-dir of its own under a temporary directory in /tmp, removed at
+# the end on success, failure or interruption; the target/ of the repository is not touched. The
+# jobs run at nice 10.
 #
 # Usage: tools/ci-local.sh [workspace]   (default: the repository that holds this script)
 # Outside the box, the script runs itself again inside the Distrobox named by VECTIS_BOX
@@ -42,13 +43,17 @@ if ! nice -n 10 cargo fmt --all --check; then
     exit 1
 fi
 
-names=(clippy test-debug test-release deny)
+names=(clippy test-debug test-release deny nightly-doc)
 run_job() {
     case "$1" in
         clippy) cargo clippy --workspace --all-targets --locked --target-dir "$work/clippy" ;;
         test-debug) cargo test --workspace --locked --target-dir "$work/debug" ;;
         test-release) cargo test --workspace --locked --release --target-dir "$work/release" ;;
         deny) cargo deny check ;;
+        nightly-doc)
+            cargo +"$VECTIS_NIGHTLY" test --doc --workspace --locked \
+                --target-dir "$work/nightly-doc"
+            ;;
     esac
 }
 
