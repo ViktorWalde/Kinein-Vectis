@@ -38,6 +38,7 @@ flowchart TD
     INDEX --> PRODUCT["product/"]
     INDEX --> REQ["requirements/"]
     INDEX --> ARCH["architecture/"]
+    INDEX --> CRATES["crates/"]
     INDEX --> FRONT["frontend/"]
     INDEX --> DEC["decisions/"]
     INDEX --> RISKS["risks/"]
@@ -66,6 +67,8 @@ flowchart TD
 | [architecture/persistence.md](architecture/persistence.md) | Where each file of the IDE lives, how it is written, and how much text a crash can lose |
 | [architecture/failures.md](architecture/failures.md) | How each boundary fails, the cause the core names, its answer and its test |
 | [architecture/threat-model.md](architecture/threat-model.md) | What the IDE protects, from whom, the defense of each threat by STRIDE and the accepted risks |
+| **Crates** | |
+| [crates/base.md](crates/base.md) | The files of the crate `kinein-base`, the responsibility and the role of each one, and the diagrams of each responsibility |
 | **Frontend** | |
 | [frontend/visual-language.md](frontend/visual-language.md) | The colors, type, spacing, shapes, icons and motion of the interface |
 | [frontend/shell.md](frontend/shell.md) | How the window looks: its areas, the header, the rails, the status bar, the menus and the dialogs |

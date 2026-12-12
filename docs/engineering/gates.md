@@ -21,7 +21,7 @@ flowchart LR
 ```
 
 1. **The tools,** which are deterministic: rustfmt, rustc and Clippy with warnings denied, the
-   tests of every layer, and the check of the dependency graph (`cargo deny check`).
+   tests of every layer, and the check of the dependency graph (`cargo deny --locked check`).
 2. **The gates of the project,** each one only with its effectiveness measured by the method below
    and recorded in [the record](#the-record): the check of the crate graph
    ([building blocks](../architecture/building-blocks.md#what-enforces-each-rule)), the gate of
@@ -72,7 +72,7 @@ and published by the workflow `toolchain-image`.
 | Tests | `cargo test --workspace --locked`, in debug and with `--release` | A failing test; a warning | The first crate |
 | Crate graph | The check of the crate graph | An edge to an equal or higher rank; `sys-process` used by a crate other than `launch` | The second crate |
 | File roles | The gate of file roles, in check mode ([file roles](../architecture/file-roles.md#what-enforces-each-rule)) | A header field missing or wrong; a cycle or a use upward between files; a generated graph that differs from the code; a flow whose participants are not the files used | The second crate |
-| Dependency graph | `cargo deny check`, with `deny.toml` ([supply chain](supply-chain.md#the-check-of-the-dependency-graph)) | A refused license, advisory, crate or source | The first crate |
+| Dependency graph | `cargo deny --locked check`, with `deny.toml` ([supply chain](supply-chain.md#the-check-of-the-dependency-graph)) | A refused license, advisory, crate or source | The first crate |
 | Nightly | On `$VECTIS_NIGHTLY`: `cargo test --doc --workspace --locked`, `cargo miri test` and a short round of `cargo fuzz run` under AddressSanitizer ([test strategy](test-strategy.md#the-checks-that-need-a-nightly-toolchain)) | A `compile_fail` doctest stopped by an error other than the code it names; undefined behavior; a crash | Milestone 1, with the doctests; Miri and fuzz join it with the first `unsafe` block or the first parser of external input |
 | Sign-off | Each commit of a pull request carries `Signed-off-by` ([DCO.txt](../../DCO.txt)) | A commit without it | The first pull request of another author |
 

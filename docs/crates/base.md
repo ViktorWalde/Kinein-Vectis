@@ -18,23 +18,26 @@ item graphs from the code, enters with the second crate
 
 | File | Role | Responsibility | Criticality |
 | --- | --- | --- | --- |
-| `crates/base/src/lib.rs` | Orchestrator | The public API of base, the vocabulary with no I/O that every crate shares | degraded |
-| `crates/base/src/cause.rs` | Specialist | Why a request ends without its result, one named cause for each reason | degraded |
-| `crates/base/src/clock.rs` | Specialist | The monotonic time of the core: where it is read and how an instant is held | availability, degraded |
-| `crates/base/src/column.rs` | Specialist | The conversion of a column between bytes, UTF-16 and scalars, on its line | data, availability, degraded |
-| `crates/base/src/deadline.rs` | Specialist | When the time of a request runs out: a deadline at an instant, and its expiry | availability, degraded |
-| `crates/base/src/id.rs` | Specialist | The identity of a request, of a job and of a generation, each a type of its own | data |
-| `crates/base/src/unit.rs` | Specialist | The units of a text position, each a type of its own | data |
+| `crates/base/src/lib.rs` | Orchestrator | the public API of base, the vocabulary with no I/O that every crate shares | degraded |
+| `crates/base/src/cause.rs` | Specialist | why a request ends without its result, one named cause for each reason | degraded |
+| `crates/base/src/clock.rs` | Specialist | the monotonic time of the core: where it is read and how an instant is held | availability, degraded |
+| `crates/base/src/column.rs` | Specialist | the conversion of a column between bytes, UTF-16 and scalars, on its line | data, availability, degraded |
+| `crates/base/src/deadline.rs` | Specialist | when the time of a request runs out: a deadline at an instant, and its expiry | availability, degraded |
+| `crates/base/src/id.rs` | Specialist | the identity of a request, of a job and of a generation, each a type of its own | data, availability |
+| `crates/base/src/unit.rs` | Specialist | the units of a text position, each a type of its own | data |
 
 - **`lib.rs`** re-exports `Interruption`, `Clock`, `Instant`, `SteadyClock`, `Deadline`,
   `RequestId`, `JobId`, `Generation`, the five units, `ColumnError` and the four conversions, and
-  `FakeClock` only in the tests of base and with the feature `test-support`. It keeps its modules
-  private. It declares six files and holds only `mod` and `use` items, so the range of files of an
-  orchestrator does not bind it ([file roles](../architecture/file-roles.md#the-three-roles)). Its
-  one defect that builds and passes the tests swaps two names in a re-export: measured on
-  2026-12-11 in a copy of the crate, `JobId as RequestId, RequestId as JobId` passes the build,
-  Clippy and every test, and so does `LineIndex as ByteOffset, ByteOffset as LineIndex`, since the
-  two types stay distinct, and only the name that `Debug` prints is wrong. Measured on 2026-12-11
+  `FakeClock` only in the tests of base and with the feature `test-support`. It declares six files
+  and holds only `mod` and `use` items, so the range of files of an orchestrator does not bind it
+  ([file roles](../architecture/file-roles.md#the-three-roles)). It keeps its modules private, and
+  a `compile_fail` doctest for each module fails once that module is public: measured on
+  2026-12-11 in a copy of the crate, `pub mod cause;` passes Clippy and every test without the
+  doctests and fails one with them. The defects that build and pass the tests change only names:
+  measured on 2026-12-11 in a copy of the crate, `JobId as RequestId, RequestId as JobId` passes
+  the build, Clippy and every test, and so do `LineIndex as ByteOffset, ByteOffset as LineIndex`
+  and a second name such as `JobId as Job`, since the types stay distinct, and only a name is
+  wrong. Measured on 2026-12-11
   in a copy of the crate, a re-export dropped fails: `SteadyClock`, `Deadline`, `LineIndex`,
   `ByteOffset` or a conversion fails the build, since the item left without a use is dead code and
   `build.warnings = "deny"` stops it; `Instant`, `Clock`, `ByteColumn`, `Utf16Column`,
@@ -73,7 +76,8 @@ item graphs from the code, enters with the second crate
 - **`id.rs`** holds `RequestId`, `JobId` and `Generation`. A `Generation` starts at `FIRST` and
   moves only to its successor, so the result of an older generation is told apart and never
   applied (E6; [FM-10](../risks/failure-modes.md)). A defect there applies a stale result to the
-  text of a document, hence `data`. The form of a request id on the wire is decided with the
+  text of a document, hence `data`; the successor of the last generation panics and ends the core
+  (E5), hence `availability`. The form of a request id on the wire is decided with the
   contract (P04); `RequestId` is the id inside the core.
 - **`unit.rs`** holds `LineIndex`, `ByteOffset`, `ByteColumn`, `Utf16Column` and `ScalarColumn`,
   each a type of its own (M1-5); the meaning and the origin of each are in the
@@ -86,13 +90,13 @@ item graphs from the code, enters with the second crate
 
 ```mermaid
 flowchart TD
-    lib["crates/base/src/lib.rs<br/>The public API of base, the vocabulary with no I/O that every crate shares<br/>degraded"]
-    cause["crates/base/src/cause.rs<br/>Why a request ends without its result, one named cause for each reason<br/>degraded"]
-    clock["crates/base/src/clock.rs<br/>The monotonic time of the core: where it is read and how an instant is held<br/>availability, degraded"]
-    deadline["crates/base/src/deadline.rs<br/>When the time of a request runs out: a deadline at an instant, and its expiry<br/>availability, degraded"]
-    id["crates/base/src/id.rs<br/>The identity of a request, of a job and of a generation, each a type of its own<br/>data"]
-    column["crates/base/src/column.rs<br/>The conversion of a column between bytes, UTF-16 and scalars, on its line<br/>data, availability, degraded"]
-    unit["crates/base/src/unit.rs<br/>The units of a text position, each a type of its own<br/>data"]
+    lib["crates/base/src/lib.rs<br/>the public API of base, the vocabulary with no I/O that every crate shares<br/>degraded"]
+    cause["crates/base/src/cause.rs<br/>why a request ends without its result, one named cause for each reason<br/>degraded"]
+    clock["crates/base/src/clock.rs<br/>the monotonic time of the core: where it is read and how an instant is held<br/>availability, degraded"]
+    deadline["crates/base/src/deadline.rs<br/>when the time of a request runs out: a deadline at an instant, and its expiry<br/>availability, degraded"]
+    id["crates/base/src/id.rs<br/>the identity of a request, of a job and of a generation, each a type of its own<br/>data, availability"]
+    column["crates/base/src/column.rs<br/>the conversion of a column between bytes, UTF-16 and scalars, on its line<br/>data, availability, degraded"]
+    unit["crates/base/src/unit.rs<br/>the units of a text position, each a type of its own<br/>data"]
     lib --> cause
     lib --> clock
     lib --> column
@@ -146,9 +150,11 @@ flowchart LR
     fake_new --> instant
     advance --> fake
     advance --> checked_add
+    fake_default --> fake
     fake_default --> fake_new
     fake_now --> clock
     fake_now --> fake
+    fake_now --> instant
 ```
 
 ## The item graph of column.rs

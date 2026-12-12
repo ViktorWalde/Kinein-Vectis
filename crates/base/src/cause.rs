@@ -13,7 +13,8 @@
 use std::error::Error;
 use std::fmt;
 
-/// The cause that ends a request before its result.
+/// The cause that ends a request or a work item before its result (docs/glossary.md, "deadline"
+/// and "cancellation").
 ///
 /// The type is not `#[non_exhaustive]`, so a caller matches each cause by name, and a cause added
 /// here stops the build of every `match` that has no arm for it and no wildcard. Measured on
@@ -21,17 +22,17 @@ use std::fmt;
 /// with a wildcard builds.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Interruption {
-    /// The deadline of the request expired before its result.
+    /// The deadline expired before the result.
     DeadlineExceeded,
-    /// The request was cancelled before its result.
+    /// The request or the work item was cancelled before its result.
     RequestCancelled,
 }
 
 impl fmt::Display for Interruption {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::DeadlineExceeded => f.write_str("the deadline of the request expired"),
-            Self::RequestCancelled => f.write_str("the request was cancelled"),
+            Self::DeadlineExceeded => f.pad("the deadline expired before the result"),
+            Self::RequestCancelled => f.pad("the work was cancelled before its result"),
         }
     }
 }
@@ -42,10 +43,20 @@ impl Error for Interruption {}
 mod tests {
     use super::Interruption;
 
-    const CAUSES: [Interruption; 2] = [
-        Interruption::DeadlineExceeded,
-        Interruption::RequestCancelled,
-    ];
+    /// Every cause. The `match` has no wildcard, so a cause added to the type fails to build here,
+    /// beside the list it has to join.
+    fn every_cause() -> Vec<Interruption> {
+        let causes = vec![
+            Interruption::DeadlineExceeded,
+            Interruption::RequestCancelled,
+        ];
+        for cause in &causes {
+            match cause {
+                Interruption::DeadlineExceeded | Interruption::RequestCancelled => {}
+            }
+        }
+        causes
+    }
 
     #[test]
     fn each_cause_has_a_text_of_its_own() {
@@ -64,9 +75,24 @@ mod tests {
 
     #[test]
     fn no_cause_reads_as_a_stale_result() {
-        for cause in CAUSES {
+        for cause in every_cause() {
             let text = cause.to_string();
             assert!(!text.contains("stale"), "{cause:?} reads: {text}");
+        }
+    }
+
+    #[test]
+    fn the_text_of_a_cause_takes_the_width_and_the_alignment() {
+        for cause in every_cause() {
+            let text = cause.to_string();
+            assert_eq!(
+                format!("{cause:>width$}", width = text.len() + 3),
+                format!("   {text}")
+            );
+            assert_eq!(
+                format!("{cause:<width$}|", width = text.len() + 2),
+                format!("{text}  |")
+            );
         }
     }
 

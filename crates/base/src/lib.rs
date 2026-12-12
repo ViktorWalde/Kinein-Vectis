@@ -6,9 +6,43 @@
 //! Documented in: docs/crates/base.md
 //!
 //! The items other crates reach are the ones this file re-exports; every module stays private
-//! (docs/architecture/building-blocks.md, section "The directories"). Its one defect that builds
-//! and passes the tests swaps two names in a re-export, hence the level `degraded`
-//! (docs/crates/base.md, section "The files").
+//! (docs/architecture/building-blocks.md, section "The directories"). The defects that build and
+//! pass the tests change only names: two names swapped in a re-export, or an item re-exported under
+//! a second name, hence the level `degraded` (docs/crates/base.md, section "The files").
+//!
+//! An item passes by its re-export:
+//!
+//! ```
+//! use kinein_base::{
+//!     ByteColumn, Clock, ColumnError, Deadline, Generation, Interruption, JobId, RequestId,
+//! };
+//! ```
+//!
+//! and never through its module, each of which stays private:
+//!
+//! ```compile_fail,E0603
+//! use kinein_base::cause::Interruption;
+//! ```
+//!
+//! ```compile_fail,E0603
+//! use kinein_base::clock::Clock;
+//! ```
+//!
+//! ```compile_fail,E0603
+//! use kinein_base::column::ColumnError;
+//! ```
+//!
+//! ```compile_fail,E0603
+//! use kinein_base::deadline::Deadline;
+//! ```
+//!
+//! ```compile_fail,E0603
+//! use kinein_base::id::Generation;
+//! ```
+//!
+//! ```compile_fail,E0603
+//! use kinein_base::unit::ByteColumn;
+//! ```
 
 mod cause;
 mod clock;

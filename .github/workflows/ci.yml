@@ -93,7 +93,7 @@ jobs:
           persist-credentials: false
 
       - name: Licenses, advisories, bans and sources
-        run: cargo deny check
+        run: cargo deny --locked check
 
   nightly:
     runs-on: ubuntu-24.04

@@ -2,13 +2,15 @@
 //!
 //! Role: specialist
 //! Commanded by: crates/base/src/lib.rs
-//! Criticality: data
+//! Criticality: data, availability
 //! Documented in: docs/crates/base.md, section "The files"
 //!
 //! The three ids are distinct types, so one never passes as another, nor as a bare integer. A
 //! `Generation` only grows: a result of an older generation is never applied over a newer one
 //! (docs/architecture/execution.md, section "Invariants", E6; docs/risks/failure-modes.md, FM-10).
-//! A defect here applies a stale result to the text of a document, hence the level `data`.
+//! A defect here applies a stale result to the text of a document, hence the level `data`. The
+//! successor of the last generation panics, and a panic ends the core
+//! (docs/architecture/execution.md, section "Invariants", E5), hence `availability`.
 
 /// The id of a request: every request has one (docs/architecture/contract.md, section "The
 /// contract").
@@ -104,8 +106,24 @@ impl JobId {
 
 /// The counter of a context that tells whether a result is stale (docs/glossary.md, "generation").
 ///
-/// It starts at [`Generation::FIRST`] and moves only to its successor, so a later generation always
-/// compares greater than an earlier one. No constructor takes an integer.
+/// It starts at [`Generation::FIRST`] and moves only to its successor, which compares greater than
+/// it. A `Generation` is a copied value, so the successor of the same value taken twice is the same
+/// generation: the one owner of a context moves its generation, and a result compares its own
+/// against that one (docs/architecture/execution.md, section "Invariants", E6).
+///
+/// No constructor takes an integer, neither the field:
+///
+/// ```compile_fail,E0423
+/// use kinein_base::Generation;
+/// let _ = Generation(7);
+/// ```
+///
+/// nor a conversion:
+///
+/// ```compile_fail,E0277
+/// use kinein_base::Generation;
+/// let _: Generation = 7_u64.into();
+/// ```
 ///
 /// A `Generation` passes where one is expected:
 ///

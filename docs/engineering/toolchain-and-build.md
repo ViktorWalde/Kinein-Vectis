@@ -140,12 +140,16 @@ checks, from the root of the repository:
 | The documents and the workflows | `markdownlint-cli2 "**/*.md"`; `typos`; `actionlint` | The box |
 | The relative links and their anchors | `python3 -I -B tools/links.py` | The host or the box |
 
-`tools/ci-local.sh` builds each job in a directory of its own under `/tmp`, removed at the end,
-and exits with status 2 while the repository has no `Cargo.toml`. `tools/links.py` is a check for
-the contributor, not a gate of the CI: a gate enters only with its effectiveness measured
-([gates](gates.md#the-method)). Measured on 2026-12-10 with distrobox 1.8.2.5: `distrobox create
---dry-run` accepts the command above; `tools/ci-local.sh`, run on the host, passes on a scratch
-workspace with one member; `tools/links.py` finds no broken link in the repository.
+`tools/ci-local.sh` builds each job in a directory of its own under `/tmp`, removed at the end, and
+exits with status 2 while the repository has no `Cargo.toml` or `VECTIS_NIGHTLY` is unset. Each job
+runs in a session of its own, and an interruption stops every process of each job before the
+directory is removed (measured on 2026-12-11: with Ctrl-C sent to the script 0.3 to 1.5 seconds into
+the parallel jobs, ten times, no process of the run and no directory in `/tmp` is left). A job name
+with no command fails. `tools/links.py` is a check for the contributor, not a gate of the CI: a gate
+enters only with its effectiveness measured ([gates](gates.md#the-method)). Measured on 2026-12-10
+with distrobox 1.8.2.5: `distrobox create --dry-run` accepts the command above; `tools/ci-local.sh`,
+run on the host, passes on a scratch workspace with one member; `tools/links.py` finds no broken
+link in the repository.
 
 ## Build scripts and procedural macros
 

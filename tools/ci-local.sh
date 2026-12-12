@@ -7,12 +7,13 @@
 # the tests in release, cargo deny and the doctests on the nightly toolchain of the image in
 # parallel, as the separate jobs of the CI. Each job builds in a --target-dir of its own under a
 # temporary directory in /tmp, removed at the end on success, failure or interruption; the target/
-# of the repository is not touched. The jobs run at nice 10.
+# of the repository is not touched. The jobs run at nice 10, each in a session of its own, so an
+# interruption stops every process of a job before the directory is removed.
 #
 # Usage: tools/ci-local.sh [workspace]   (default: the repository that holds this script)
 # Outside the box, the script runs itself again inside the Distrobox named by VECTIS_BOX
 # (default: vectis-dev). Exit status: 0 when every job passes; 1 when a job fails; 2 when the
-# workspace has no Cargo.toml.
+# workspace has no Cargo.toml or VECTIS_NIGHTLY, set in the box, is unset.
 set -uo pipefail
 
 if [[ -z "${CONTAINER_ID:-}" && ! -f /run/.containerenv ]]; then
@@ -25,6 +26,10 @@ if [[ ! -f Cargo.toml ]]; then
     echo "ci-local: $repo has no Cargo.toml; the workspace enters with the first crate." >&2
     exit 2
 fi
+if [[ -z "${VECTIS_NIGHTLY:-}" ]]; then
+    echo "ci-local: VECTIS_NIGHTLY is unset; it names the nightly toolchain of the box." >&2
+    exit 2
+fi
 
 work=$(mktemp -d /tmp/vectis-ci.XXXXXX)
 # Only the trap on EXIT below invokes cleanup, and ShellCheck "is currently bad at figuring out
@@ -32,8 +37,13 @@ work=$(mktemp -d /tmp/vectis-ci.XXXXXX)
 # shellcheck disable=SC2329
 cleanup() {
     local -a pids
+    local p
     mapfile -t pids < <(jobs -pr)
-    ((${#pids[@]} > 0)) && kill "${pids[@]}" 2>/dev/null
+    # Each job leads a process group of its own (setsid in parallel), so the negative id stops
+    # cargo and the compilers and tests it started, not only the shell of the job.
+    for p in "${pids[@]}"; do
+        kill -- "-$p" 2>/dev/null
+    done
     wait 2>/dev/null
     rm -rf "$work"
 }
@@ -56,10 +66,14 @@ run_job() {
         check) cargo check --workspace --locked --target-dir "$work/check" ;;
         test-debug) cargo test --workspace --locked --target-dir "$work/debug" ;;
         test-release) cargo test --workspace --locked --release --target-dir "$work/release" ;;
-        deny) cargo deny check ;;
+        deny) cargo deny --locked check ;;
         nightly-doc)
             cargo +"$VECTIS_NIGHTLY" test --doc --workspace --locked \
                 --target-dir "$work/nightly-doc"
+            ;;
+        *)
+            echo "ci-local: no job is named $1" >&2
+            return 2
             ;;
     esac
 }
@@ -68,7 +82,7 @@ parallel() {
     local n
     declare -gA pid
     for n in "${names[@]}"; do
-        nice -n 10 bash -c "$(declare -f run_job); work='$work'; run_job $n" \
+        nice -n 10 setsid bash -c "$(declare -f run_job); work='$work'; run_job $n" \
             >"$work/$n.log" 2>&1 &
         pid[$n]=$!
     done

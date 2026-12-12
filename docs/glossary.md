@@ -112,10 +112,11 @@ Every position carries its unit in its type; only the conversions at a boundary 
 | intent | What the UI sends for a gesture of the person; the core decides what follows | | [context](architecture/context.md) |
 | fact | What the core asserts and the UI shows: state, the result of a rule, an effective path, trust | | [context](architecture/context.md) |
 | request | A message of the contract that expects a response, identified by its id | `RequestId` | [contract](architecture/contract.md) |
-| job | A long operation that runs outside the loop, with progress, a deadline and cancellation | | [execution](architecture/execution.md#the-life-of-a-job) |
+| job | A long operation that runs outside the loop, with progress, a deadline and cancellation | `JobId` | [execution](architecture/execution.md#the-life-of-a-job) |
 | deadline | The time limit that every external call and every work item carries. Its expiry ends the work with its own cause | `Deadline`, `DeadlineExceeded` | [execution](architecture/execution.md) |
 | cancellation | The end of a request or a work item before its result, with its own cause | `RequestCancelled` | [execution](architecture/execution.md) |
-| generation | The counter of a context that tells whether a result is stale: a result of an older generation is never applied. For a document, the generation is its version | | [execution](architecture/execution.md) |
+| interruption | The end of a request or a work item before its result, by an expired deadline or a cancellation, each its own cause | `Interruption` | [execution](architecture/execution.md#invariants) |
+| generation | The counter of a context that tells whether a result is stale: a result of an older generation is never applied. For a document, the generation is its version | `Generation` | [execution](architecture/execution.md) |
 
 ## Processes and tools
 

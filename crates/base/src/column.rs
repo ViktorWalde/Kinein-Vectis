@@ -48,8 +48,8 @@ pub enum ColumnError {
 impl fmt::Display for ColumnError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::InsideCharacter => f.write_str("the column falls inside a character"),
-            Self::PastEndOfLine => f.write_str("the column is past the end of its line"),
+            Self::InsideCharacter => f.pad("the column falls inside a character"),
+            Self::PastEndOfLine => f.pad("the column is past the end of its line"),
         }
     }
 }
@@ -470,5 +470,16 @@ mod tests {
         let past = ColumnError::PastEndOfLine.to_string();
         assert!(inside.contains("inside"), "InsideCharacter reads: {inside}");
         assert!(past.contains("past the end"), "PastEndOfLine reads: {past}");
+    }
+
+    #[test]
+    fn the_text_of_an_error_takes_the_width_and_the_alignment() {
+        for error in [ColumnError::InsideCharacter, ColumnError::PastEndOfLine] {
+            let text = error.to_string();
+            assert_eq!(
+                format!("{error:>width$}", width = text.len() + 3),
+                format!("   {text}")
+            );
+        }
     }
 }

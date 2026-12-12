@@ -6,9 +6,9 @@ where that rule is enforced. It owns the third condition before code
 time are in [failures](../architecture/failures.md), and the threats in the
 [threat model](../architecture/threat-model.md).
 
-State on 2026-12-05: the list was approved by the maintainer on 2026-12-05. No code exists, so each
-rule is enforced by the mechanism its owner describes, and the owner states whether that mechanism
-exists yet.
+State on 2026-12-11: the list was approved by the maintainer on 2026-12-05. The code is the crate
+[base](../crates/base.md); each rule is enforced by the mechanism its owner describes, and the owner
+states whether that mechanism exists yet.
 
 ## The pattern
 
