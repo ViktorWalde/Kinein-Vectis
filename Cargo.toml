@@ -8,7 +8,9 @@
 
 [workspace]
 resolver = "3"
-members = ["crates/base"]
+# Every directory under crates/ and tools/ is a member, so no crate there is left out of the
+# build and the tests (docs/engineering/toolchain-and-build.md, section "The workspace").
+members = ["crates/*", "tools/*"]
 
 # No crate is released, so every version is 0.0.0. With a version set, publish = false is what
 # keeps a member out of the license check: without it, cargo deny check exits with status 4

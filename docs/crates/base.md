@@ -11,7 +11,7 @@ the deadline, the units of a text position and the conversion of a column betwee
 `CanonicalPath` enters with step 2
 ([milestone 1](../engineering/definition-of-done.md#milestone-1-the-workspace-and-base)). The
 diagrams below are written by hand: the gate of file roles, which writes the file graph and the
-item graphs from the code, enters with the second crate
+item graphs from the code, enters with the second crate of the core
 ([what enforces each rule](../architecture/file-roles.md#what-enforces-each-rule)).
 
 ## The files

@@ -58,7 +58,7 @@ flowchart LR
 | A shell opened in the root runs code of the workspace when it starts | E | In the restricted mode, the terminal asks for trust | [restricted mode](processes-and-trust.md#the-restricted-mode), FR-TERM-01 |
 | The person reads code that appears to say something else (Trojan Source) and grants trust | S | Bidirectional controls and invisible characters are marked; in the restricted mode, so is every character outside ASCII | [text and positions](text-and-positions.md#invisible-and-bidirectional-characters), FR-ED-05 |
 | A file the core owns in the workspace (`.kinein/`) is a link to a file outside it | T | An own file is never written through a link | [writing rules](persistence.md#writing-rules) |
-| A manifest, a configuration or a source file is malformed, deeply nested or huge | D | A fuzz target per parser; the depth criterion of the JSON crate (P10); the size tiers (NFR-EDIT-03) | [failures](failures.md), P10 |
+| A manifest, a configuration or a source file is malformed, deeply nested or huge | D | A fuzz target per parser; the depth limit of `serde_json` ([building blocks](building-blocks.md#the-crates-from-outside)), criterion M2-3 of [milestone 2](../engineering/definition-of-done.md#milestone-2-sys-fs-and-codec); the size tiers (NFR-EDIT-03) | [failures](failures.md) |
 | A loop of links, or a link out of the root, makes a scan endless | D | Every request has a deadline and cancellation (FR-CORE-02) | [execution](execution.md#invariants) |
 
 - **Trust is never read from the workspace.** Only the person's gesture grants it, through the

@@ -13,12 +13,24 @@ Each other job and check of the CI below enters with the trigger it names, not b
 
 ```mermaid
 flowchart LR
-    FMT["rustfmt<br/>--check"] --> CLIPPY["Clippy<br/>warnings denied"]
-    CLIPPY --> TEST["tests<br/>debug and release"]
-    TEST --> GRAPH["crate graph, file roles<br/>dependency graph"]
-    GRAPH --> NIGHTLY["nightly job<br/>doctests, Miri,<br/>sanitizer, fuzz"]
-    NIGHTLY --> REVIEW["review"]
+    PUSH["a push to a pull request<br/>or to main"] --> DOCS["documents<br/>and workflows"]
+    PUSH --> LINT["format and lint<br/>rustfmt, Clippy, cargo check"]
+    PUSH --> TEST["tests<br/>debug and release"]
+    PUSH --> DEPS["dependency graph<br/>cargo deny"]
+    PUSH --> NIGHTLY["nightly<br/>doctests, Miri,<br/>sanitizer, fuzz"]
+    DOCS --> GREEN{"every required<br/>check green?"}
+    LINT --> GREEN
+    TEST --> GREEN
+    DEPS --> GREEN
+    NIGHTLY --> GREEN
+    GREEN -->|yes| REVIEW["review, then the<br/>squash merge"]
+    GREEN -->|no| FIX["the pull request<br/>does not merge"]
 ```
+
+The jobs of the CI run in parallel: none waits for another (`.github/workflows/ci.yml` has no
+`needs`), so one run shows every failure. The check of the crate graph and the gate of file roles
+join them as jobs of their own when they enter. The checks are of three kinds, the first two in the
+CI:
 
 1. **The tools,** which are deterministic: rustfmt, rustc and Clippy with warnings denied, the
    tests of every layer, and the check of the dependency graph (`cargo deny --locked check`).
@@ -70,8 +82,8 @@ and published by the workflow `toolchain-image`.
 | Documents and workflows | `markdownlint-cli2` with `.markdownlint-cli2.jsonc` (rule 6 of the [documents](../README.md#rules-of-this-tree)); `typos`; `actionlint` | A line past 100 columns or another Markdown finding; a misspelled word; an error in a workflow | The first published digest of the image |
 | Format and lint | `cargo fmt --all --check`; `cargo clippy --workspace --all-targets --locked`; `cargo check --workspace --locked`, which builds no test target | A difference of layout; a warning or a Clippy finding; product code that uses a test double ([ports and adapters](../architecture/building-blocks.md#ports-and-adapters)) | The first crate; the check of the product code, with the first test double |
 | Tests | `cargo test --workspace --locked`, in debug and with `--release` | A failing test; a warning | The first crate |
-| Crate graph | The check of the crate graph | An edge to an equal or higher rank; `sys-process` used by a crate other than `launch` | The second crate |
-| File roles | The gate of file roles, in check mode ([file roles](../architecture/file-roles.md#what-enforces-each-rule)) | A header field missing or wrong; a cycle or a use upward between files; a generated graph that differs from the code; a flow whose participants are not the files used | The second crate |
+| Crate graph | The check of the crate graph | An edge to an equal or higher rank; `sys-process` used by a crate other than `launch` | The second crate of the core, in `crates/` |
+| File roles | The gate of file roles, in check mode ([file roles](../architecture/file-roles.md#what-enforces-each-rule)) | A header field missing or wrong; a cycle or a use upward between files; a generated graph that differs from the code; a flow whose participants are not the files used | The second crate of the core, in `crates/` |
 | Dependency graph | `cargo deny --locked check`, with `deny.toml` ([supply chain](supply-chain.md#the-check-of-the-dependency-graph)) | A refused license, advisory, crate or source | The first crate |
 | Nightly | On `$VECTIS_NIGHTLY`: `cargo test --doc --workspace --locked`, `cargo miri test` and a short round of `cargo fuzz run` under AddressSanitizer ([test strategy](test-strategy.md#the-checks-that-need-a-nightly-toolchain)) | A `compile_fail` doctest stopped by an error other than the code it names; undefined behavior; a crash | Milestone 1, with the doctests; Miri and fuzz join it with the first `unsafe` block or the first parser of external input |
 | Sign-off | Each commit of a pull request carries `Signed-off-by` ([DCO.txt](../../DCO.txt)) | A commit without it | The first pull request of another author |
@@ -82,9 +94,10 @@ required checks pass on a branch up to date with `main`, with its conversations 
 by squash, so `main` has a linear history, and `main` takes no force push and no deletion. The
 ruleset is the truth for its rules (`gh api repos/{owner}/{repo}/rules/branches/main`,
 [rule 2](../README.md#rules-of-this-tree)). A job of the table becomes a required check once it is
-on `main`: a required check that never runs blocks every pull request. Measured on 2026-12-10
-through the GitHub API: the required check is `documents-and-workflows`, and the ruleset reports
-`current_user_can_bypass: never` for the maintainer.
+on `main`: a required check that never runs blocks every pull request. Measured on 2026-12-12
+through the GitHub API: the required checks are the five jobs on `main`,
+`documents-and-workflows`, `format-and-lint`, `tests`, `dependency-graph` and `nightly`, and the
+ruleset reports `current_user_can_bypass: never` for the maintainer.
 
 The workflow itself is part of the supply chain
 ([threat model](../architecture/threat-model.md#the-build-and-the-shipped-binary)):

@@ -41,8 +41,9 @@ After adoption:
 ## The inventory
 
 What the project takes from outside, once adopted or decided. The versions and licenses of the
-crates were read in the crates.io API on 2026-12-05; the tools of the image are downloaded with a
-fixed version and SHA-256 (`container/Containerfile`).
+crates were read in the crates.io API on 2026-12-05, those of `serde_json` and `rustix` on
+2026-12-12; the tools of the image are downloaded with a fixed version and SHA-256
+(`container/Containerfile`).
 
 | Component | Version read | License | Use | State |
 | --- | --- | --- | --- | --- |
@@ -50,6 +51,8 @@ fixed version and SHA-256 (`container/Containerfile`).
 | `tree-sitter` | 0.27.2 | MIT | Highlighting in the core | Named by FR-ED-03; adopted with the `editor` crate |
 | `tree-sitter-rust` | 0.24.2 | MIT | The Rust grammar | Same |
 | Noto Sans, weights 400, 600 and 700 | Fixed when the files enter | `OFL-1.1` | The font of the interface, embedded | The maintainer's decision of 2026-12-05 ([type](../frontend/visual-language.md#type)) |
+| `serde_json` | 1.0.157 | `MIT OR Apache-2.0` | JSON in `codec` ([building blocks](../architecture/building-blocks.md#the-crates-from-outside)) | The maintainer's decision of 2026-12-12 (P10), adopted by [the policy](#the-dependency-policy) with the first code of `codec`. Measured on 2026-12-12 with Cargo 1.100.1 and cargo-deny 0.22.3, in a scratch crate: it brings `serde_core`, `itoa`, `memchr` and `zmij`, and with the `deny.toml` of the repository the graph passes with `MIT` allowed. The feature `derive` of `serde` adds six crates, `serde`, the procedural macro `serde_derive`, `syn` 3.0.10, `proc-macro2`, `quote` and `unicode-ident`, and the license of `unicode-ident` adds `Unicode-3.0`: it is decided with its own adoption. Read in their `build.rs`: the build scripts of `serde_core` and `zmij` run `rustc --version` |
+| `rustix` | 1.1.6 | `Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT` | The system calls stable `std` lacks ([building blocks](../architecture/building-blocks.md#the-crates-from-outside)) | The maintainer's decision of 2026-12-12 (P17), adopted by [the policy](#the-dependency-policy) with the first code of `sys-fs`. Measured on 2026-12-12 the same way: on `x86_64-unknown-linux-gnu` it brings `bitflags` and `linux-raw-sys`, and the graph passes with `MIT` allowed. Read in its `build.rs`: the build script runs `rustc` to probe the compiler. The alternatives, measured the same way: `libc` 0.2.191, whose `kill` and `posix_openpt` need `unsafe` in the caller (E0133); `nix` 0.32.0; `portable-pty` 0.9.0, which brings 17 crates, `nix` 0.28.0 among them |
 | `proptest` | 1.12.0 | `MIT OR Apache-2.0` | The property tests | The maintainer's decision of 2026-12-10 (P16); a dev-dependency, adopted by [the policy](#the-dependency-policy) with the first property test |
 | `loom` | 0.7.3 | MIT | Forced interleavings of threads | Only if P07 shares state between threads (P16) |
 | `cargo-mutants` | 27.1.0 | MIT | Code no test fails on | A tool in the toolchain image, the maintainer's decision of 2026-12-10 (P16) |
@@ -57,8 +60,8 @@ fixed version and SHA-256 (`container/Containerfile`).
 | `cargo-fuzz` | 0.13.2 | `MIT OR Apache-2.0` | Fuzzing | A tool in the toolchain image, the maintainer's decision of 2026-12-10 (P09, P16) |
 | The nightly toolchain, with Miri and rust-src | `nightly-2026-12-09` | `MIT OR Apache-2.0` | [The checks that need it](test-strategy.md#the-checks-that-need-a-nightly-toolchain) | In the toolchain image, the maintainer's decision of 2026-12-10 (P09) |
 
-Pending, each with its recommendation in the [pending decisions](../risks/pending-decisions.md):
-the JSON crate (P10), the LSP client (P11) and the system calls `std` lacks (P17). rust-analyzer
+Pending, with its recommendation in the [pending decisions](../risks/pending-decisions.md): the
+LSP client (P11). rust-analyzer
 and Cargo are tools the IDE runs for the person, not dependencies: they belong to
 [processes and trust](../architecture/processes-and-trust.md).
 

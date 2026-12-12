@@ -46,12 +46,18 @@ flowchart TD
     CFG[".cargo/config.toml<br/>build.warnings = deny"] --> CARGO
     ROOT["Cargo.toml (virtual)<br/>resolver 3, workspace.package,<br/>workspace.dependencies, workspace.lints"] --> CARGO
     LOCK["Cargo.lock<br/>committed, --locked"] --> CARGO
-    CARGO --> MEMBERS["crates/&lt;crate&gt;<br/>inherit package, dependencies, lints"]
+    CARGO --> MEMBERS["crates/&lt;crate&gt;, tools/&lt;tool&gt;<br/>inherit package, dependencies, lints"]
 ```
 
 - **A virtual workspace at the root**, with the members in `crates/` and, from the first
   extension, in `extensions/`, and the tools of the project written in Rust in `tools/`
   ([directories](../architecture/building-blocks.md#the-directories)).
+  `members` names them by glob, `crates/*` and `tools/*`, and `extensions/` joins the list with the
+  first extension. With a list of names, a crate left out of it passes `cargo test --workspace`
+  without one of its tests running; with the glob, a crate added there runs its tests, and fails
+  `--locked` until `Cargo.lock` holds it. A directory there without a `Cargo.toml` fails with
+  "failed to load manifest", and a file is ignored (measured on 2026-12-12 with Cargo 1.100.1, in a
+  copy of the repository with a planted failing test).
   In a virtual workspace the resolver "should be specified in the [workspace] table"
   ([resolver][resolver]): `resolver = "3"`.
 - **`[workspace.package]`** holds `version = "0.0.0"`, the edition, 2024 ("By default cargo new
