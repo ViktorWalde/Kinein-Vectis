@@ -5,8 +5,8 @@ Owner: how Clippy and rustfmt run over the code of the project. The lint levels 
 [supply chain](supply-chain.md); the checks that need a nightly toolchain, in the
 [test strategy](test-strategy.md#the-checks-that-need-a-nightly-toolchain).
 
-State on 2026-12-11: no crate exists. `clippy.toml` and `rustfmt.toml` are in the repository and
-are the truth for what they hold. Each check enters the CI with the trigger it names
+State on 2026-12-11: `base` is the one crate. `clippy.toml` and `rustfmt.toml` are in the
+repository and are the truth for what they hold. Each check enters the CI with the trigger it names
 ([gates](gates.md#the-ci)); each list of `disallowed_methods` is a **proposal** for the
 maintainer's approval.
 

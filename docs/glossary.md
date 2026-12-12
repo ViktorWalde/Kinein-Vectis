@@ -100,7 +100,7 @@ Every position carries its unit in its type; only the conversions at a boundary 
 | line | A line of a document, from 0, ended by `\n` | `LineIndex` | [text and positions](architecture/text-and-positions.md#inside-the-core) |
 | byte offset | A position in UTF-8 bytes from the start of a document: the unit inside the core | `ByteOffset` | [text and positions](architecture/text-and-positions.md#inside-the-core) |
 | byte column | A column in UTF-8 bytes from the start of a line, from 0: the unit between the UI and the core | `ByteColumn` | [text and positions](architecture/text-and-positions.md#between-the-ui-and-the-core) |
-| UTF-16 column | A column in UTF-16 code units: the unit of a language server that negotiates only `utf-16`, and of a debug adapter | `Utf16Column` | [text and positions](architecture/text-and-positions.md#between-the-core-and-the-tools) |
+| UTF-16 column | A column in UTF-16 code units, from 0, as the LSP "Character offset on a line in a document (zero-based)" ([LSP 3.17](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/), "Position"): the unit of a language server that negotiates only `utf-16`, and of a debug adapter, which counts from the origin its client states | `Utf16Column` | [text and positions](architecture/text-and-positions.md#between-the-core-and-the-tools) |
 | scalar column | A column in Unicode scalar values, from 1, as `rustc` reports it in its JSON diagnostics ([rustc, JSON output](https://doc.rust-lang.org/rustc/json.html)) | `ScalarColumn` | [text and positions](architecture/text-and-positions.md#between-the-core-and-the-tools) |
 | display column | A screen column as GCC reports it, from the C level: a tab reaches the next multiple of `-ftabstop`, and a wide character counts 2 | `DisplayColumn` | [text and positions](architecture/text-and-positions.md#between-the-core-and-the-tools) |
 | line ending | LF or CRLF. The core keeps only `\n` and writes back the line ending of the file | | [text and positions](architecture/text-and-positions.md#line-endings) |
@@ -112,10 +112,11 @@ Every position carries its unit in its type; only the conversions at a boundary 
 | intent | What the UI sends for a gesture of the person; the core decides what follows | | [context](architecture/context.md) |
 | fact | What the core asserts and the UI shows: state, the result of a rule, an effective path, trust | | [context](architecture/context.md) |
 | request | A message of the contract that expects a response, identified by its id | `RequestId` | [contract](architecture/contract.md) |
-| job | A long operation that runs outside the loop, with progress, a deadline and cancellation | | [execution](architecture/execution.md#the-life-of-a-job) |
+| job | A long operation that runs outside the loop, with progress, a deadline and cancellation | `JobId` | [execution](architecture/execution.md#the-life-of-a-job) |
 | deadline | The time limit that every external call and every work item carries. Its expiry ends the work with its own cause | `Deadline`, `DeadlineExceeded` | [execution](architecture/execution.md) |
 | cancellation | The end of a request or a work item before its result, with its own cause | `RequestCancelled` | [execution](architecture/execution.md) |
-| generation | The counter of a context that tells whether a result is stale: a result of an older generation is never applied. For a document, the generation is its version | | [execution](architecture/execution.md) |
+| interruption | The end of a request or a work item before its result, by an expired deadline or a cancellation, each its own cause | `Interruption` | [execution](architecture/execution.md#invariants) |
+| generation | The counter of a context that tells whether a result is stale: a result of an older generation is never applied. For a document, the generation is its version | `Generation` | [execution](architecture/execution.md) |
 
 ## Processes and tools
 

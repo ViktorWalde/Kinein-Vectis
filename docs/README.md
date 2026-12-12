@@ -17,7 +17,7 @@ of the ACM* 15(12), 1972). A change of a decision therefore changes one file.
 | 2. Constraints | [product/constraints.md](product/constraints.md) |
 | 3. Context and scope | [architecture/context.md](architecture/context.md) |
 | 4. Solution strategy | [decisions/](decisions/), ADR-0001 and ADR-0002 |
-| 5. Building block view | [architecture/building-blocks.md](architecture/building-blocks.md), [architecture/file-roles.md](architecture/file-roles.md), and `crates/<crate>.md` for each crate, from its first code |
+| 5. Building block view | [architecture/building-blocks.md](architecture/building-blocks.md), [architecture/file-roles.md](architecture/file-roles.md), and `crates/<crate>.md` for each crate, from its first code: [crates/base.md](crates/base.md) |
 | 6. Runtime view | [architecture/execution.md](architecture/execution.md) and the state machine in each owner |
 | 7. Deployment view | [architecture/context.md](architecture/context.md), [architecture/persistence.md](architecture/persistence.md) |
 | 8. Crosscutting concepts | the rest of [architecture/](architecture/); the user interface in [frontend/](frontend/); development in [engineering/](engineering/) |
@@ -38,6 +38,7 @@ flowchart TD
     INDEX --> PRODUCT["product/"]
     INDEX --> REQ["requirements/"]
     INDEX --> ARCH["architecture/"]
+    INDEX --> CRATES["crates/"]
     INDEX --> FRONT["frontend/"]
     INDEX --> DEC["decisions/"]
     INDEX --> RISKS["risks/"]
@@ -66,6 +67,8 @@ flowchart TD
 | [architecture/persistence.md](architecture/persistence.md) | Where each file of the IDE lives, how it is written, and how much text a crash can lose |
 | [architecture/failures.md](architecture/failures.md) | How each boundary fails, the cause the core names, its answer and its test |
 | [architecture/threat-model.md](architecture/threat-model.md) | What the IDE protects, from whom, the defense of each threat by STRIDE and the accepted risks |
+| **Crates** | |
+| [crates/base.md](crates/base.md) | The files of the crate `kinein-base`, the responsibility and the role of each one, and the diagrams of each responsibility |
 | **Frontend** | |
 | [frontend/visual-language.md](frontend/visual-language.md) | The colors, type, spacing, shapes, icons and motion of the interface |
 | [frontend/shell.md](frontend/shell.md) | How the window looks: its areas, the header, the rails, the status bar, the menus and the dialogs |

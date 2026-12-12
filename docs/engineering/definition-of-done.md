@@ -75,14 +75,14 @@ flowchart LR
     M4 --> M5["5. workspace,<br/>then the rest of N0"]
 ```
 
-1. The Cargo workspace and `base`, which uses only `std`, so it waits for no dependency. It waits
-   for three approvals, all in the manifests it creates: the
-   [lint levels](code-standard.md#lint-levels); item 1 of P08, `unsafe_code` forbidden, which
-   M1-2 checks; and the key of the rank
-   ([building blocks](../architecture/building-blocks.md#the-mechanism)). The profiles of P08
-   enter with it, or keep the defaults of Cargo until P08 is decided.
+1. The Cargo workspace and `base`, which uses only `std`, so it waits for no dependency. The
+   three approvals it waited for, all in the manifests it creates, are the maintainer's decision
+   of 2026-12-11: the [lint levels](code-standard.md#lint-levels); item 1 of P08, `unsafe_code`
+   forbidden, which M1-2 checks; and the key of the rank
+   ([building blocks](../architecture/building-blocks.md#the-mechanism)). The profiles keep the
+   defaults of Cargo until P08 is decided.
 2. `sys-fs` and `codec`. `codec` needs its JSON crate (P10); it is the first parser of external
-   input, so the nightly job enters with it, with its first fuzz target. `sys-fs` opens with
+   input, so fuzzing joins the nightly job with it, with its first fuzz target. `sys-fs` opens with
    `O_NOFOLLOW`, a flag that comes with P17
    ([persistence](../architecture/persistence.md#writing-rules)). The check of the crate graph
    and the gate of file roles enter with the second crate, and the gate runs over `base` too
@@ -104,7 +104,7 @@ five conditions of [constraints](../product/constraints.md#engineering-before-co
 | --- | --- | --- | --- |
 | M1-1 | `rust-toolchain.toml` pins `channel = "1.100.1"`, the version of the toolchain image ([ADR-0003](../decisions/ADR-0003-one-toolchain-image.md)), with `profile = "minimal"` and `components = ["clippy", "rustfmt"]` ([toolchain and build](toolchain-and-build.md#the-toolchain)) | `rustc --version` in the image prints the pinned version | Mutant: another channel fails the CI, since the image installs no toolchain (`RUSTUP_AUTO_INSTALL=0`) |
 | M1-2 | The lint levels live in `[workspace.lints]`, `base` inherits them, `unsafe_code` is forbidden, and `.cargo/config.toml` sets `build.warnings = "deny"` ([code standard](code-standard.md#lint-levels)) | `cargo clippy --workspace --all-targets --locked` gives zero findings | Mutants: an `unsafe` block, and a member without `[lints] workspace = true`, each fail it with exit status 101 (both measured on 2026-12-10 with Cargo 1.100.1) |
-| M1-3 | The jobs "Format and lint", "Tests" and "Dependency graph" of the [CI](gates.md#the-ci) run on every push to `main` and every pull request, the tests in debug and with `--release` | The run of the CI on the commit of the milestone | A failing test in a pull request fails "Tests"; a member without `publish = false` fails "Dependency graph" with status 4 (measured on 2026-12-10 with cargo-deny 0.22.3) |
+| M1-3 | The jobs "Format and lint", "Tests", "Dependency graph" and "Nightly" of the [CI](gates.md#the-ci) run on every push to `main` and every pull request, the tests in debug and with `--release`, the doctests also on the nightly toolchain (the maintainer's decision of 2026-12-11) | The run of the CI on the commit of the milestone | A failing test in a pull request fails "Tests"; a member without `publish = false` fails "Dependency graph" with status 4 (measured on 2026-12-10 with cargo-deny 0.22.3); a `compile_fail` doctest stopped by an error other than the code it names fails "Nightly" ([test strategy](test-strategy.md#the-checks-that-need-a-nightly-toolchain)) |
 | M1-4 | `base` has no dependency but `std` | `cargo metadata --format-version 1` lists no dependency of `kinein-base` | The same output, read by the check of the crate graph when it enters (step 2) |
 | M1-5 | The units are distinct types: `LineIndex`, `ByteOffset`, `ByteColumn`, `Utf16Column`, `ScalarColumn`; a column of one unit never passes as another, nor as a bare integer ([text and positions](../architecture/text-and-positions.md#inside-the-core)) | Doctests marked `compile_fail` | Each doctest compiles once its mistake is removed, so it fails for the mistake alone |
 | M1-6 | The conversion of a column between bytes, UTF-16 and scalars runs on one line, takes that line and never the whole text, and gives the columns of the four prefixes of the [measured table](../architecture/text-and-positions.md#the-unit-of-each-component) in both directions | Unit tests on the four prefixes | Mutant: counting bytes as UTF-16 fails the test of `/*😀*/` |

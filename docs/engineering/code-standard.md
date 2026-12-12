@@ -5,13 +5,13 @@ enforces each rule. The defects the compiler accepts, and the defense of each on
 [silent defects](silent-defects.md); how Clippy and rustfmt run is in
 [static analysis](static-analysis.md).
 
-State on 2026-12-10: no crate exists. `.cargo/config.toml`, `clippy.toml` and `rustfmt.toml` are
-in the repository and are the truth for what they hold ([rule 2](../README.md#rules-of-this-tree)).
-The lint levels below are a **proposal** that the root manifest takes with the first crate, for the
-maintainer's approval with the workspace; from then on the manifest is the truth, and this page
-keeps only the reason of each choice. Measured on 2026-12-10 with Clippy 0.1.100, in a scratch
-workspace with these levels and one member: Clippy knows every lint named, and an `unwrap` outside
-a test, an `#[allow]` and a `println!` each fail `cargo clippy` with status 101.
+State on 2026-12-11: the lint levels below are the maintainer's decision of 2026-12-11, and
+`[workspace.lints]` of the root `Cargo.toml` holds them. The manifest, `.cargo/config.toml`,
+`clippy.toml` and `rustfmt.toml` are the truth for what they hold
+([rule 2](../README.md#rules-of-this-tree)); this page keeps the reason of each choice. Measured on
+2026-12-10 with Clippy 0.1.100, in a scratch workspace with these levels and one member: Clippy
+knows every lint named, and an `unwrap` outside a test, an `#[allow]` and a `println!` each fail
+`cargo clippy` with status 101.
 
 ## Where each rule lives
 
@@ -63,9 +63,10 @@ is ignored, to have a lint override a group the priority field needs to be used"
 | `iter_over_hash_type` | An arbitrary order that reaches the output or a test (SD-09) |
 | `todo`, `unimplemented` | Pending work left as a panic instead of a pending ID |
 
-How much correct code `string_slice` and `iter_over_hash_type` reject is NOT VERIFIED; it is
-measured on the first crate. One restriction lint at `deny` keeps a form, not a defect:
-`self_named_module_files`, so the coordinator of a folder is its `mod.rs`
+How much correct code `string_slice` and `iter_over_hash_type` reject is NOT VERIFIED; each is
+measured on the first code that slices text or iterates over a hash type. One restriction lint at
+`deny` keeps a form, not a defect: `self_named_module_files`, so the coordinator of a folder is its
+`mod.rs`
 ([file roles](../architecture/file-roles.md#the-three-roles)). Measured on 2026-12-11 with Clippy
 0.1.100: on a folder with `mod.rs` it reports nothing, and `mod_module_files`, its opposite,
 reports "`mod.rs` files are not allowed".

@@ -6,7 +6,8 @@ The files inside a crate are in [file roles](file-roles.md); the processes and w
 are in [context](context.md).
 
 State: the decomposition into these modules was approved by the maintainer on 2026-11-25; its
-form as crates of a Cargo workspace waits for the maintainer's review. No crate exists yet. The
+form as crates of a Cargo workspace is the maintainer's decision of 2026-12-11. `base` is the one
+crate that exists ([base](../crates/base.md)). The
 inside of `rt` and of `protocol` waits for P07 and P04; this page fixes only their boundary.
 
 ## The problem, before the solution
@@ -26,7 +27,7 @@ of these; the core puts the direction of the dependencies where a mistake fails 
 2. **The Cargo graph alone is not enough.** "Usually the resolver does not allow cycles in the
    graph, but it does allow them for dev-dependencies" ([Resolver][resolver]). So each crate
    declares a **rank**, an integer, in its manifest as `rank` under `[package.metadata.kinein]`
-   (**proposal**, for the maintainer's approval with the workspace). `[package.metadata]` "is
+   (the maintainer's decision of 2026-12-11). `[package.metadata]` "is
    completely ignored by Cargo and will not be warned about" ([manifest][manifest]): with
    `rank = 0` there, `cargo check` gives no warning and `cargo metadata` reports
    `{"kinein": {"rank": 0}}` (measured on 2026-12-11 with Cargo 1.100.1). A check over
@@ -48,7 +49,7 @@ only on a lower rank".
 
 ```mermaid
 flowchart TB
-    bin["kinein-core binary<br/>main, the product adapters of the ports"]
+    bin["kinein-core binary<br/>main, the product adapters of the I/O ports"]
     subgraph C6["60: composition"]
         app["app<br/>builds the graph and registers the methods"]
     end
@@ -85,7 +86,7 @@ may skip layers downward (the domain uses `base` directly), never go up.
 
 | Crate | Rank | Responsibility | Uses | Holds |
 | --- | --- | --- | --- | --- |
-| `base` | 00 | Vocabulary with no I/O: the errors with their named cause, `Deadline`, the `Clock` port, strong ids (`RequestId`, `Generation`, `JobId`), `CanonicalPath`, the units of a text position and their conversion per line | `std` | E7, E10, FM-19 |
+| `base` | 00 | Vocabulary with no I/O, whose one call to the system reads the monotonic clock: the errors with their named cause, `Deadline`, the `Clock` port with its two clocks, strong ids (`RequestId`, `Generation`, `JobId`), `CanonicalPath`, the units of a text position and their conversion per line | `std` | E7, E10, FM-19 |
 | `sys-fs` | 10 | Owned descriptors, reading, the atomic write, never following a link | `base` | NFR-DUR-02 |
 | `sys-io` | 11 | Pipe, pseudo-terminal, waiting on a descriptor; the system calls stable `std` lacks come from P17 | `base` | |
 | `sys-process` | 12 | The child process from an absolute program, its process group, its end, its signals (P17). **The only place that creates a process** | `base`, `sys-io` | FM-05, FM-18 |
@@ -114,18 +115,48 @@ reply of `cargo metadata`, the diagnostics of `rustc`) reaches the domain throug
 ## Ports and adapters
 
 The core crates declare the interfaces they need as traits (ports); the implementations live
-outside them. That is how the core runs in tests without the frontend and with deterministic time
-(E10): the fake clock moves only when the test says so, and a deadline test does not sleep.
+outside them, with one exception: `base` holds the `Clock` port, its product adapter and its test
+double (the maintainer's decision of 2026-12-11). That is how the core runs in tests without the
+frontend and with deterministic time (E10): the fake clock moves only when the test says so, and a
+deadline test does not sleep.
 
-| Port | Product adapter (core binary) | Test double |
+| Port | Product adapter | Test double |
 | --- | --- | --- |
 | `rt`: the loop | Decided with the model of `rt` (P07) | `ManualLoop` |
-| `base`: `Clock` | `SteadyClock`, over `std::time::Instant` | `FakeClock` |
-| `protocol`: `Transport` | `StdioTransport`, standard input and output | `MemoryTransport` |
+| `base`: `Clock` | `SteadyClock`, in `base`, over `std::time::Instant` | `FakeClock`, in `base`, behind the feature `test-support` |
+| `protocol`: `Transport` | `StdioTransport`, in the core binary: standard input and output | `MemoryTransport` |
 
-**The form of a port is the maintainer's choice.** Recommendation: a trait object (`dyn Trait`).
-It costs one indirection per I/O event, which is negligible there. A generic parameter removes the
-cost, but every user of the port becomes generic and the build time grows.
+**A port is a trait object** (`dyn Trait`), the maintainer's decision of 2026-12-11. It costs one
+indirection per call. A generic parameter removes that cost, but every user of the port becomes
+generic and the build time grows. **Hypothesis:** the indirection is negligible beside the call it
+reaches; neither cost is measured.
+
+**The time of the core** is an `Instant` of `base`, a count of nanoseconds from one origin per
+process, and only `base` builds one (the maintainer's decision of 2026-12-11):
+
+- `std::time::Instant` has no constructor but `now()`, so a test double over it reads the real
+  clock for its origin, and its values differ in every run. Whether a suspend counts as elapsed
+  time is outside the project: "it is also not specified whether system suspends count as elapsed
+  time or not. The behavior varies across platforms and Rust versions"
+  (`library/std/src/time.rs` of Rust 1.100.1). With an instant
+  of `base`, the test double starts at the same instant in every run, and the source of time
+  changes in `SteadyClock` alone.
+- Every `SteadyClock` counts from the one origin. Measured on 2026-12-11 with rustc 1.100.1 in a
+  scratch crate: with an origin per clock, a deadline of 2 ms taken from one clock had not expired
+  on a second clock 3 ms later.
+- The `Clock` port is `Send + Sync`, since the work that runs outside the loop reads it to check
+  its deadline (E1). Measured on 2026-12-11 with rustc 1.100.1: without them, an `Arc<dyn Clock>`
+  moved into a scoped thread fails with E0277.
+
+**The test double stays out of the product.** `FakeClock` exists only behind the feature
+`test-support` of `base`, which only a `[dev-dependencies]` entry turns on (the maintainer's
+decision of 2026-12-11). Cargo unifies the features of one build, so a build of the test targets,
+such as `cargo clippy --all-targets` or `cargo test`, hands product code the double;
+`cargo check --workspace --locked` builds no test target, and the CI runs it
+([gates](../engineering/gates.md#the-ci)). Measured on 2026-12-11 with Cargo 1.100.1, with a
+second crate whose library names `FakeClock` and whose dev-dependency on `base` turns the feature
+on: `cargo clippy --workspace --all-targets` and `cargo test --workspace` pass, and
+`cargo check --workspace` fails with E0433 and E0425.
 
 ## Extensions
 

@@ -4,8 +4,8 @@ Owner: the defects the Rust compiler accepts in safe code, how each one hides, a
 rejects it. The lint levels are in the [code standard](code-standard.md); the threats, in the
 [threat model](../architecture/threat-model.md).
 
-State on 2026-12-05: no code exists; each defense is enforced by the mechanism of its owner, which
-states whether that mechanism exists yet.
+State on 2026-12-11: the code is the crate [base](../crates/base.md); each defense is enforced by
+the mechanism of its owner, which states whether that mechanism exists yet.
 
 ## What the compiler does not promise
 

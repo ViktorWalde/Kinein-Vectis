@@ -1,0 +1,50 @@
+# The Cargo workspace of the core: its members, the fields they inherit and the lint levels.
+#
+# Documented in: docs/engineering/toolchain-and-build.md, section "The workspace"
+#
+# The reason of each lint level is in docs/engineering/code-standard.md, section "Lint levels".
+# The profiles keep the defaults of Cargo until P08 is decided
+# (docs/engineering/definition-of-done.md, section "The order of the milestones").
+
+[workspace]
+resolver = "3"
+members = ["crates/base"]
+
+# No crate is released, so every version is 0.0.0. With a version set, publish = false is what
+# keeps a member out of the license check: without it, cargo deny check exits with status 4
+# (docs/engineering/definition-of-done.md, M1-3). Measured on 2026-12-11 with Cargo 1.100.1 and
+# cargo-deny 0.22.3: a member with neither a version nor publish is unpublishable for Cargo
+# ("publish": [] in cargo metadata), and the check passes without the flag.
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.100.1"
+license = "AGPL-3.0-only"
+publish = false
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+nursery = { level = "allow", priority = -1 }
+disallowed_methods = "forbid"
+undocumented_unsafe_blocks = "deny"
+multiple_unsafe_ops_per_block = "deny"
+let_underscore_must_use = "deny"
+unused_result_ok = "deny"
+map_err_ignore = "deny"
+allow_attributes = "deny"
+allow_attributes_without_reason = "deny"
+unwrap_used = "deny"
+print_stdout = "deny"
+print_stderr = "deny"
+dbg_macro = "deny"
+exit = "deny"
+mem_forget = "deny"
+string_slice = "deny"
+iter_over_hash_type = "deny"
+todo = "deny"
+unimplemented = "deny"
+self_named_module_files = "deny"

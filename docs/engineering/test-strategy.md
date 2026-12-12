@@ -6,7 +6,8 @@ measurements. The limits are in the
 [quality requirements](../requirements/quality.md); the gates that run the tests, in
 [gates](gates.md).
 
-State on 2026-12-05: no test exists. Each layer below is born with the first code it proves.
+State on 2026-12-11: the first tests are those of `base` ([base](../crates/base.md)). Each layer
+below is born with the first code it proves.
 
 ## Rules of every test
 
@@ -33,7 +34,8 @@ State on 2026-12-05: no test exists. Each layer below is born with the first cod
 - **A fixed defect gets a test** that fails without the fix.
 - **Flakiness is measured in batches.** A test of concurrency, of a process or of a deadline runs
   in a batch, under the load of the whole suite, before it enters; one failure in the batch is a
-  defect. The size of the batch is fixed with the first such test.
+  defect. The batch is 2,000 runs of the test binary of the crate, 16 at a time, in the debug and
+  the release profiles (the maintainer's decision of 2026-12-11).
 
 ## Layers
 
@@ -51,18 +53,20 @@ State on 2026-12-05: no test exists. Each layer below is born with the first cod
 | Crash | `kill -9` on each process, with the loss measured (NFR-DUR-01) and no orphan left | The binaries as children | |
 | Hostile project | Zero marks of a hostile workspace without trust (NFR-SEC-01) | Integration, through the launcher | [Hostile project](../architecture/processes-and-trust.md#the-hostile-project) |
 | Fuzz, Miri, sanitizer | Undefined behavior and crashes on external input | The nightly job | [Below](#the-checks-that-need-a-nightly-toolchain) |
-| Mutation | Code that no test fails on | The whole workspace | `cargo mutants --workspace`, in the toolchain image (the maintainer's decision of 2026-12-10) |
+| Mutation | Code that no test fails on | The whole workspace | `cargo mutants --workspace`, in the toolchain image (the maintainer's decision of 2026-12-10), with `CARGO_BUILD_WARNINGS=warn` in front. A mutant often leaves a variable unused, and `build.warnings = "deny"` would make it unviable: measured on 2026-12-11 with cargo-mutants 27.1.0 on `base`, the mutant of `Display::fmt` is unviable without the variable and caught with it |
 | Build | The hardening of the binary that was built | The release binary | [Toolchain and build](toolchain-and-build.md#the-hardening) |
 
 ## The checks that need a nightly toolchain
 
 They run in a CI job of their own on `$VECTIS_NIGHTLY`, the nightly toolchain of the image
 ([toolchain and build](toolchain-and-build.md#the-toolchain)), and never build the product (the
-maintainer's decision of 2026-12-10, P09; NFR-QUA-04). The job enters with the first `unsafe`
-block or the first parser of external input, whichever comes first.
+maintainer's decision of 2026-12-10, P09; NFR-QUA-04): the check of the doctests compiles the
+library only to run them, and nothing built on the nightly toolchain ships. The trigger of the job
+and of each check is in [gates](gates.md#the-ci).
 
 | Check | What it finds | Where it runs |
 | --- | --- | --- |
+| Error codes of the doctests | A `compile_fail` doctest stopped by an error other than the code it names, such as a `compile_fail,E0308` block over a misspelled name (E0425), which then proves nothing about its types. The rustdoc book offers the code only "on nightly", and its check is "unlikely to be stabilized" ([rustdoc][rustdoc-codes]). Measured on 2026-12-11 on a scratch crate: Rust 1.100.1 passes such a doctest, and `nightly-2026-12-09` fails it with "Some expected error codes were not found"; on 1.100.1 the block still runs as `compile_fail`, not as the plain text the book describes | The `compile_fail` doctests of every crate (M1-5, M1-10), with `cargo test --doc --workspace --locked` |
 | Miri | "an Undefined Behavior detection tool for Rust", which can "detect unsafe code that fails to uphold its safety requirements" ([Miri][miri]) | The tests of each crate with `unsafe` (P08, P17), with the sysroot built in the image (`MIRI_SYSROOT`), so a run needs no network. It cannot follow C code: the program "has no access to most platform-specific APIs or FFI" |
 | AddressSanitizer | Memory errors at run time, `-Zsanitizer=address`, supported on `x86_64-unknown-linux-gnu` ([sanitizer][sanitizer]) | The fuzz targets, including the one over tree-sitter, whose C runtime Miri cannot run |
 | Fuzzing | Crashes and broken invariants on input the fuzzer mutates, with `cargo-fuzz`. It runs with `--target x86_64-unknown-linux-gnu`: its musl binary defaults to its own target, where the sanitizer fails with "sanitizer is incompatible with statically linked libc" (measured on 2026-12-10) | One target per parser of external input ([threat model](../architecture/threat-model.md#the-workspace-and-the-core)): the messages of the contract, the content of a file, the output of each tool, the use of tree-sitter. The corpus is versioned; the CI runs a short round |
@@ -115,7 +119,8 @@ flowchart LR
 
 - How Slint lets a test inject a key and time the frame it produces: needed for key to frame.
 - Which call reads the CPU time of the work measured: `std` has no such call, so it depends on P17.
-- The batch size that makes a flakiness measurement meaningful.
+- Which rate of flakiness a batch of 2,000 runs detects: no test with a known rate of failure has
+  run in one.
 - Whether AddressSanitizer instruments the C runtime of tree-sitter when its build script compiles
   it: that depends on the flags the build script passes.
 - How long a fuzzing round in the CI must run to find anything: measured with the first target.
@@ -126,4 +131,5 @@ flowchart LR
 [bin-exe]: https://doc.rust-lang.org/cargo/reference/environment-variables.html#environment-variables-cargo-sets-for-crates
 [profiles]: https://doc.rust-lang.org/cargo/reference/profiles.html#panic
 [miri]: https://github.com/rust-lang/miri/blob/master/README.md
+[rustdoc-codes]: https://doc.rust-lang.org/rustdoc/unstable-features.html#error-numbers-for-compile-fail-doctests
 [sanitizer]: https://doc.rust-lang.org/beta/unstable-book/compiler-flags/sanitizer.html
