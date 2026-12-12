@@ -38,7 +38,7 @@ knows every lint named, and an `unwrap` outside a test, an `#[allow]` and a `pri
 
 | Tool, group or lint | Level | Reason |
 | --- | --- | --- |
-| `unsafe_code`, a lint of rustc | `forbid` | NFR-QUA-05: `forbid` "can not be overridden to be anything lower than an error", short of `--cap-lints` ([forbid][forbid]). A crate an ADR names cannot lower a `forbid` it inherits, so how it states its own level is decided with that ADR (P08, P17) |
+| `unsafe_code`, a lint of rustc | `forbid` | NFR-QUA-05: `forbid` "can not be overridden to be anything lower than an error", short of `--cap-lints` ([forbid][forbid]). A crate an ADR names cannot lower a `forbid` it inherits, so how it states its own level is decided with that ADR (P08); the first candidate is the crate that starts a terminal ([building blocks](../architecture/building-blocks.md#the-crates-from-outside)) |
 | `clippy::disallowed_methods` | `forbid` | A function in its place ([static analysis](static-analysis.md#clippy)): `forbid` "forbids changing the lint level afterwards" ([lint check attributes][expect]), so no crate turns the list off with an `#[expect]` |
 | `clippy::all`: correctness, suspicious, style, complexity, perf | `deny`, priority -1 | The groups Clippy enables by default ([groups][clippy-groups]) |
 | `clippy::pedantic` | `warn`, priority -1; denied by `build.warnings` | "lints which are rather strict or have occasional false positives": one of them is turned off in the manifest only with its reason |

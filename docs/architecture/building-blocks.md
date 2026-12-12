@@ -87,10 +87,10 @@ may skip layers downward (the domain uses `base` directly), never go up.
 | Crate | Rank | Responsibility | Uses | Holds |
 | --- | --- | --- | --- | --- |
 | `base` | 00 | Vocabulary with no I/O, whose one call to the system reads the monotonic clock: the errors with their named cause, `Deadline`, the `Clock` port with its two clocks, strong ids (`RequestId`, `Generation`, `JobId`), `CanonicalPath`, the units of a text position and their conversion per line | `std` | E7, E10, FM-19 |
-| `sys-fs` | 10 | Owned descriptors, reading, the atomic write, never following a link | `base` | NFR-DUR-02 |
-| `sys-io` | 11 | Pipe, pseudo-terminal, waiting on a descriptor; the system calls stable `std` lacks come from P17 | `base` | |
-| `sys-process` | 12 | The child process from an absolute program, its process group, its end, its signals (P17). **The only place that creates a process** | `base`, `sys-io` | FM-05, FM-18 |
-| `codec` | 13 | JSON, with the crate of P10 | `base` | |
+| `sys-fs` | 10 | Owned descriptors, reading, the atomic write, never following a link, with the open flag of [`rustix`](#the-crates-from-outside) | `base` | NFR-DUR-02 |
+| `sys-io` | 11 | Pipe, pseudo-terminal, waiting on a descriptor; the system calls stable `std` lacks come from [`rustix`](#the-crates-from-outside) | `base` | |
+| `sys-process` | 12 | The child process from an absolute program, its process group, its end, its signals, sent through [`rustix`](#the-crates-from-outside). **The only place that creates a process** | `base`, `sys-io` | FM-05, FM-18 |
+| `codec` | 13 | JSON, with [`serde_json`](#the-crates-from-outside) | `base` | |
 | `rt` | 20 | The loop (a port), work classes, deadline, cancellation, generation; the model is P07 | `base` | E1 to E10, NFR-EXE-01, NFR-EXE-02 |
 | `storage` | 21 | The three XDG classes, the catalog of own files, the schema version | `base`, `sys-fs`, `codec` | FM-04, FM-13, NFR-DATA-01 |
 | `launch` | 30 | Launcher and trust: origin, environment, deadline, output cap, cancellation, record; the trust store through `storage` | `base`, `rt`, `storage`, `sys-io`, `sys-process` | FM-05, FM-06, FM-08, NFR-SEC-01, NFR-SEC-02 |
@@ -111,6 +111,36 @@ the same rules when its level is planned. E1 to E10 are the invariants of [execu
 **"The domain does not know the wire"** means: no domain crate sees the messages of the contract,
 the method names or the wire errors, because `protocol` sits above it. JSON as a file format (the
 reply of `cargo metadata`, the diagnostics of `rustc`) reaches the domain through `codec`.
+
+## The crates from outside
+
+The layers of the system and of the format take two crates from outside, each adopted by the
+[dependency policy](../engineering/supply-chain.md#the-dependency-policy) with the first code that
+needs it; their versions and licenses are in the
+[inventory](../engineering/supply-chain.md#the-inventory).
+
+**`codec` parses JSON with `serde_json`** (the maintainer's decision of 2026-12-12, P10). Its
+deserializer sets its depth with `remaining_depth: 128` (`src/de.rs` of serde_json 1.0.157): 127
+nested arrays or objects parse, while 128 give "recursion limit exceeded", as do 100,000 nested
+arrays, with no overflow of the stack (measured on 2026-12-12 with serde_json 1.0.157). Only the
+feature `unbounded_depth` lifts the limit, and Cargo unifies the features of one build
+([ports and adapters](#ports-and-adapters)), so a test of `codec` at both depths fails if any
+crate of the graph turns the feature on
+([milestone 2](../engineering/definition-of-done.md#milestone-2-sys-fs-and-codec)).
+
+**The system calls stable `std` lacks come from `rustix`** (the maintainer's decision of
+2026-12-12, P17): the open flag `O_NOFOLLOW`
+([persistence](persistence.md#writing-rules)), the signal to a process group (E8),
+`kill_process_group`, which "Sends a signal to all processes in a process group"
+(`src/process/kill.rs` of rustix 1.1.6), and the pseudo-terminal (FR-TERM-01), `openpt`,
+`grantpt`, `unlockpt`, `ptsname` and `ioctl_tiocsctty`. Each of them is a safe function: a crate
+under `#![forbid(unsafe_code)]` that calls all six builds (measured on 2026-12-12 with rustix
+1.1.6 and rustc 1.100.1). `std` covers the rest: `CommandExt::process_group`, stable since 1.64.0,
+and `OpenOptionsExt::custom_flags` (`library/std/src/os/unix` of std 1.100.1). One part has no
+safe form: making the pseudo-terminal the controlling terminal of the shell runs `setsid` and
+`TIOCSCTTY` in the child before `exec`, which needs `CommandExt::pre_exec`, an `unsafe fn`, while
+`CommandExt::setsid` is nightly-only (#105376). So the crate that starts a terminal is the first
+candidate for the ADR of NFR-QUA-05 (P08).
 
 ## Ports and adapters
 

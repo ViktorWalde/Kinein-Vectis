@@ -9,7 +9,7 @@ rule. Which crates exist, who may use whom and where an extension lives are in
 State: the three roles were approved by the maintainer on 2026-11-23; the declaration, the
 criticality, the diagram of each responsibility and the review criteria by the maintainer's
 decision of 2026-12-11. `base` is the one crate ([base](../crates/base.md)), and the gate of file
-roles is not written: it enters with the second crate
+roles is not written: it enters with the second crate of the core
 ([what enforces each rule](#what-enforces-each-rule)).
 
 ## The problem, before the solution
@@ -176,8 +176,9 @@ decides meaning ([FM-15](../risks/failure-modes.md)).
 The gate parses the Rust source and the Mermaid blocks; it never searches text (FM-15). A use is a
 `use` item or a path in the code, such as `crate::clock::now()`. It is a crate of the workspace,
 `tools/file-roles/` ([directories](building-blocks.md#the-directories)), and it enters the CI by
-the method of [gates](../engineering/gates.md#the-method) with the second crate, after milestone 1,
-together with the check of the crate graph; it then runs over `base` too. Its corpus holds the
+the method of [gates](../engineering/gates.md#the-method) with the second crate of the core, the
+first of `crates/` after `base`, together with the check of the crate graph; it then runs over
+`base` too. Its corpus holds the
 hard forms: a `use` inside a function, a `pub use`, `use super::*`, a path with no `use`, a
 `#[cfg(test)]` module and a path inside a macro. A glob import outside a test module never reaches
 it: Clippy rejects it ([code standard](../engineering/code-standard.md#lint-levels)). The glob of

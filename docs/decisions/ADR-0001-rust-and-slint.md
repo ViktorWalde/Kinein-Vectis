@@ -64,8 +64,9 @@ The quotations were read on 2026-12-05.
   with `unsafe`, the panic strategy and the overflow checks (P08); the nightly toolchain for the
   checks that need it, decided on 2026-12-10
   ([toolchain and build](../engineering/toolchain-and-build.md#the-toolchain)); the system calls
-  stable `std` lacks (P17). Each pending one has its recommendation in the
-  [pending decisions](../risks/pending-decisions.md).
+  stable `std` lacks, decided on 2026-12-12
+  ([building blocks](../architecture/building-blocks.md#the-crates-from-outside)). Each pending
+  one has its recommendation in the [pending decisions](../risks/pending-decisions.md).
 - **What the compiler does not reject**, such as a general race condition ("Rust does not prevent
   general race conditions", [Races][races]), needs a gate or a test
   ([silent defects](../engineering/silent-defects.md)).
