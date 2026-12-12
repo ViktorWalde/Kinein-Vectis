@@ -6,10 +6,12 @@ the crate holds, its rank and who may use it are in
 [building blocks](../architecture/building-blocks.md#the-crates); the criteria it meets, in
 [milestone 1](../engineering/definition-of-done.md#milestone-1-the-workspace-and-base).
 
-State on 2026-12-11: the crate holds the causes of an interruption, the ids, the time of the core
-and the deadline. The units of a text position enter with the rest of milestone 1. The diagrams
-below are written by hand: the gate of file roles, which writes the file graph and the item graphs
-from the code, enters with the second crate
+State on 2026-12-11: the crate holds the causes of an interruption, the ids, the time of the core,
+the deadline, the units of a text position and the conversion of a column between them;
+`CanonicalPath` enters with step 2
+([milestone 1](../engineering/definition-of-done.md#milestone-1-the-workspace-and-base)). The
+diagrams below are written by hand: the gate of file roles, which writes the file graph and the
+item graphs from the code, enters with the second crate
 ([what enforces each rule](../architecture/file-roles.md#what-enforces-each-rule)).
 
 ## The files
@@ -19,20 +21,27 @@ from the code, enters with the second crate
 | `crates/base/src/lib.rs` | Orchestrator | The public API of base, the vocabulary with no I/O that every crate shares | degraded |
 | `crates/base/src/cause.rs` | Specialist | Why a request ends without its result, one named cause for each reason | degraded |
 | `crates/base/src/clock.rs` | Specialist | The monotonic time of the core: where it is read and how an instant is held | availability, degraded |
+| `crates/base/src/column.rs` | Specialist | The conversion of a column between bytes, UTF-16 and scalars, on its line | data, availability, degraded |
 | `crates/base/src/deadline.rs` | Specialist | When the time of a request runs out: a deadline at an instant, and its expiry | availability, degraded |
 | `crates/base/src/id.rs` | Specialist | The identity of a request, of a job and of a generation, each a type of its own | data |
+| `crates/base/src/unit.rs` | Specialist | The units of a text position, each a type of its own | data |
 
 - **`lib.rs`** re-exports `Interruption`, `Clock`, `Instant`, `SteadyClock`, `Deadline`,
-  `RequestId`, `JobId` and `Generation`, and `FakeClock` only in the tests of base and with the
-  feature `test-support`. It keeps its modules private. Its one defect that builds and passes the
-  tests swaps two names in a re-export: measured on 2026-12-11 in a copy of the crate,
-  `JobId as RequestId, RequestId as JobId` passes the build, Clippy and every test, since the two
-  types stay distinct, and only the name that `Debug` prints is wrong. Measured on 2026-12-11 in a
-  copy of the crate, a re-export dropped fails: `SteadyClock` or `Deadline` fails the build, since
-  the type left without a use is dead code and `build.warnings = "deny"` stops it; `Instant` or
-  `Clock` fails a doctest, and `FakeClock` the unit tests of `deadline.rs`, with E0432; `Instant`
-  and `Deadline` swapped fail a doctest with E0308. A wrong name misleads and loses nothing, hence
-  `degraded`.
+  `RequestId`, `JobId`, `Generation`, the five units, `ColumnError` and the four conversions, and
+  `FakeClock` only in the tests of base and with the feature `test-support`. It keeps its modules
+  private. It declares six files and holds only `mod` and `use` items, so the range of files of an
+  orchestrator does not bind it ([file roles](../architecture/file-roles.md#the-three-roles)). Its
+  one defect that builds and passes the tests swaps two names in a re-export: measured on
+  2026-12-11 in a copy of the crate, `JobId as RequestId, RequestId as JobId` passes the build,
+  Clippy and every test, and so does `LineIndex as ByteOffset, ByteOffset as LineIndex`, since the
+  two types stay distinct, and only the name that `Debug` prints is wrong. Measured on 2026-12-11
+  in a copy of the crate, a re-export dropped fails: `SteadyClock`, `Deadline`, `LineIndex`,
+  `ByteOffset` or a conversion fails the build, since the item left without a use is dead code and
+  `build.warnings = "deny"` stops it; `Instant`, `Clock`, `ByteColumn`, `Utf16Column`,
+  `ScalarColumn` or `ColumnError` fails a doctest, and `FakeClock` the unit tests of
+  `deadline.rs`, with E0432; `Instant` and `Deadline` swapped fail a doctest with E0308, and so do
+  `ByteColumn` and `Utf16Column`, and `byte_to_utf16` and `utf16_to_byte`. A wrong name misleads
+  and loses nothing, hence `degraded`.
 - **`cause.rs`** holds `Interruption`, with `DeadlineExceeded` and `RequestCancelled`: two causes,
   neither of them "stale" (E7 of [execution](../architecture/execution.md#invariants);
   [FM-19](../risks/failure-modes.md)). A wrong cause misleads the person and loses nothing, hence
@@ -45,6 +54,18 @@ from the code, enters with the second crate
   never expires a deadline, so a hung tool keeps its job (E2), and a panic in it ends the core (E5),
   hence `availability`; a clock that runs fast ends a request early with `DeadlineExceeded`, hence
   `degraded`.
+- **`column.rs`** holds `ColumnError` and the conversion of a column between bytes and UTF-16
+  code units and between bytes and scalar values, in both directions (M1-6). A conversion walks
+  its line from the start to the column, and the first `\n` ends the line, so its cost is at most
+  the length of the line. A column inside a character or past the end of its line is
+  `InsideCharacter` or `PastEndOfLine`, never a panic and never a rounded column (M1-7). The tests
+  run on the four prefixes of the
+  [measured table](../architecture/text-and-positions.md#the-unit-of-each-component), at each edge
+  of their characters and past the end of each line. Measured on 2026-12-11 in a copy of the
+  crate: counting bytes as UTF-16, or rounding a column inside a character to the next one, fails
+  the tests. A wrong column puts the edit of a language server on the wrong bytes of the text,
+  hence `data`; a column comes as a tool reported it, and a panic in it ends the core (E5), hence
+  `availability`; a diagnostic at a wrong column misleads and loses nothing, hence `degraded`.
 - **`deadline.rs`** holds `Deadline`, which expires exactly at its instant, read through the
   `Clock` port: its tests run with the `FakeClock` one tick before, at and after the instant, and
   never sleep (M1-9; E10). A deadline that never expires leaves a hung tool on its job, hence
@@ -54,6 +75,12 @@ from the code, enters with the second crate
   applied (E6; [FM-10](../risks/failure-modes.md)). A defect there applies a stale result to the
   text of a document, hence `data`. The form of a request id on the wire is decided with the
   contract (P04); `RequestId` is the id inside the core.
+- **`unit.rs`** holds `LineIndex`, `ByteOffset`, `ByteColumn`, `Utf16Column` and `ScalarColumn`,
+  each a type of its own (M1-5); the meaning and the origin of each are in the
+  [glossary](../glossary.md#text-and-positions). A `ScalarColumn` is built from a `NonZeroUsize`,
+  so none is 0. Each pair of units is tried once by a `compile_fail` doctest whose twin compiles.
+  A UTF-16 column taken as a byte column puts the edit of a language server on the wrong bytes of
+  the text, hence `data`.
 
 ## The file graph
 
@@ -64,10 +91,15 @@ flowchart TD
     clock["crates/base/src/clock.rs<br/>The monotonic time of the core: where it is read and how an instant is held<br/>availability, degraded"]
     deadline["crates/base/src/deadline.rs<br/>When the time of a request runs out: a deadline at an instant, and its expiry<br/>availability, degraded"]
     id["crates/base/src/id.rs<br/>The identity of a request, of a job and of a generation, each a type of its own<br/>data"]
+    column["crates/base/src/column.rs<br/>The conversion of a column between bytes, UTF-16 and scalars, on its line<br/>data, availability, degraded"]
+    unit["crates/base/src/unit.rs<br/>The units of a text position, each a type of its own<br/>data"]
     lib --> cause
     lib --> clock
+    lib --> column
     lib --> deadline
     lib --> id
+    lib --> unit
+    column --> unit
     deadline --> clock
 ```
 
@@ -119,6 +151,34 @@ flowchart LR
     fake_now --> fake
 ```
 
+## The item graph of column.rs
+
+```mermaid
+flowchart LR
+    error["ColumnError"]
+    display["impl Display for ColumnError"]
+    error_impl["impl Error for ColumnError"]
+    byte_to_utf16["byte_to_utf16"]
+    utf16_to_byte["utf16_to_byte"]
+    byte_to_scalar["byte_to_scalar"]
+    scalar_to_byte["scalar_to_byte"]
+    walk["walk"]
+    one_scalar["one_scalar"]
+    display --> error
+    error_impl --> error
+    byte_to_utf16 --> walk
+    byte_to_utf16 --> error
+    utf16_to_byte --> walk
+    utf16_to_byte --> error
+    byte_to_scalar --> walk
+    byte_to_scalar --> one_scalar
+    byte_to_scalar --> error
+    scalar_to_byte --> walk
+    scalar_to_byte --> one_scalar
+    scalar_to_byte --> error
+    walk --> error
+```
+
 ## The item graph of deadline.rs
 
 ```mermaid
@@ -145,6 +205,27 @@ flowchart LR
     job_new --> job
     first --> generation
     next --> generation
+```
+
+## The item graph of unit.rs
+
+```mermaid
+flowchart LR
+    line["LineIndex"]
+    line_new["LineIndex::new"]
+    offset["ByteOffset"]
+    offset_new["ByteOffset::new"]
+    byte["ByteColumn"]
+    byte_new["ByteColumn::new"]
+    utf16["Utf16Column"]
+    utf16_new["Utf16Column::new"]
+    scalar["ScalarColumn"]
+    scalar_new["ScalarColumn::new"]
+    line_new --> line
+    offset_new --> offset
+    byte_new --> byte
+    utf16_new --> utf16
+    scalar_new --> scalar
 ```
 
 ## NOT VERIFIED

@@ -65,6 +65,10 @@ flowchart TD
 - **An orchestrator that commands every specialist of its context alone is a god file:** the
   bloated controller of GRASP (Larman, *Applying UML and Patterns*, 3rd edition, 2004, chapter 17,
   "Controller"; NOT VERIFIED against the book text).
+- **A `lib.rs` of only `mod` and `use` items is outside the two rules above:** it calls nothing,
+  so it has no flow ([the diagrams](#the-diagrams)), and what bounds the files it declares is the
+  list of what its crate holds in [building blocks](building-blocks.md#the-crates) (the
+  maintainer's decision of 2026-12-11, P21). A `lib.rs` with any other item is held to both.
 - **No line cap**, per file or per function: a specialist is as long as its responsibility. Per
   function, Clippy's cognitive complexity, with the threshold of the
   [code standard](../engineering/code-standard.md).

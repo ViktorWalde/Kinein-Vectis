@@ -12,12 +12,16 @@
 
 mod cause;
 mod clock;
+mod column;
 mod deadline;
 mod id;
+mod unit;
 
 pub use cause::Interruption;
 #[cfg(any(test, feature = "test-support"))]
 pub use clock::FakeClock;
 pub use clock::{Clock, Instant, SteadyClock};
+pub use column::{ColumnError, byte_to_scalar, byte_to_utf16, scalar_to_byte, utf16_to_byte};
 pub use deadline::Deadline;
 pub use id::{Generation, JobId, RequestId};
+pub use unit::{ByteColumn, ByteOffset, LineIndex, ScalarColumn, Utf16Column};
